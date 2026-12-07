@@ -44,6 +44,8 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     # parallel pull requests never edit the same lines, for example:
     #     ("psycopg", f"{PACKAGE}.serving.postgres_service"),
     # P6-1 Foundations
+    ("psycopg", f"{PACKAGE}.serving.postgres_service"),
+    ("psycopg", f"{PACKAGE}.serving.postgres_service_cli"),
     # P6-2 GDP data path
     # P6-3 GDP serving and deploy
     # P6-4 ONS refresh and monitoring
@@ -223,7 +225,8 @@ def test_the_check_refuses_the_lab_the_control_plane_and_access(package: str) ->
 def test_the_check_refuses_drivers_computed_names_and_relative_imports(
     source: str, module: str
 ) -> None:
-    assert violations(source, module)
+    # No pairs: the examples name modules that extraction pull requests do pair with a driver.
+    assert violations(source, module, {})
 
 
 def test_the_check_allows_a_driver_only_in_the_modules_paired_with_it() -> None:
