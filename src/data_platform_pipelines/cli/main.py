@@ -23,8 +23,16 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     # P6-2 GDP data path: gdp-resilience-ingest, gdp-resilience-silver, gdp-resilience-gold
     # P6-3 GDP serving and deploy: gdp-resilience-postgres, gdp-resilience-serve,
     #      gdp-resilience-deploy
-    # P6-4 ONS refresh and monitoring: ons-pay-curate, ons-pay-refresh, ons-pay-transform,
-    #      ons-pay-monitor, ons-pay-job-status, ons-pay-load-verify
+    # P6-4 ONS refresh and monitoring
+    "ons-pay-curate": ("data_platform_pipelines.ons_pay.curation_cli", "main"),
+    "ons-pay-job-status": ("data_platform_pipelines.ons_pay.monitoring.job_status_cli", "main"),
+    "ons-pay-load-verify": (
+        "data_platform_pipelines.ons_pay.monitoring.load_verification_cli",
+        "main",
+    ),
+    "ons-pay-monitor": ("data_platform_pipelines.ons_pay.monitoring.monitor_cli", "main"),
+    "ons-pay-refresh": ("data_platform_pipelines.ons_pay.refresh_cli", "main"),
+    "ons-pay-transform": ("data_platform_pipelines.ons_pay.transform_cli", "main"),
     # P6-5a ONS publication: ons-pay-publish, ons-pay-publish-plan, ons-pay-publication-history,
     #       ons-pay-publication-status
     # P6-5b ONS serving and releases: ons-pay-serve, ons-pay-compare
@@ -46,6 +54,8 @@ def _build_parser() -> argparse.ArgumentParser:
         prog="data-platform-pipelines",
         description="Run one data-platform pipeline command.",
         epilog=_epilog(),
+        # The command list is printed as one line: wrapping would split names at their hyphens.
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "command",

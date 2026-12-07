@@ -49,6 +49,8 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     # P6-2 GDP data path
     # P6-3 GDP serving and deploy
     # P6-4 ONS refresh and monitoring
+    ("duckdb", f"{PACKAGE}.ons_pay.catalog"),
+    ("duckdb", f"{PACKAGE}.ons_pay.curation"),
     # P6-5a ONS publication
     # P6-5b ONS serving and releases
     # P6-6 ONS alerting
