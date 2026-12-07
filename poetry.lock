@@ -193,7 +193,7 @@ files = [
 
 [[package]]
 name = "data-platform-connectors"
-version = "0.1.0"
+version = "0.2.0"
 description = "Database and storage adapters for the data platform; every driver is an optional extra."
 optional = false
 python-versions = ">=3.11,<3.15"
@@ -208,15 +208,25 @@ DataExcept = "1.2.0"
 psycopg = {version = ">=3.2,<4.0", extras = ["binary"], optional = true}
 
 [package.extras]
+bigquery = ["google-auth (>=2.40,<3.0)", "google-cloud-bigquery (>=3.30,<4.0)", "pyarrow (>=17.0.0)"]
+duckdb = ["duckdb (>=2.0.1,<3.0)"]
+firestore = ["google-auth (>=2.40,<3.0)", "google-cloud-firestore (>=2.20,<3.0)"]
+gcp = ["google-auth (>=2.40,<3.0)", "google-cloud-bigquery (>=3.30,<4.0)", "google-cloud-firestore (>=2.20,<3.0)", "pyarrow (>=17.0.0)"]
+gcs = ["google-auth (>=2.40,<3.0)", "google-cloud-storage (>=2.19,<4.0)"]
 kafka = ["confluent-kafka (==2.15.0)"]
+mongodb = ["pymongo (>=4.10,<5.0)"]
+motherduck = ["duckdb (>=2.0.1,<3.0)", "pyarrow (>=17.0.0)"]
+mysql = ["pymysql (>=1.1,<2.0)"]
+parquet = ["pyarrow (>=17.0.0)"]
 postgresql = ["psycopg[binary] (>=3.2,<4.0)"]
+pubsub = ["google-auth (>=2.40,<3.0)", "google-cloud-pubsub (>=2.28,<3.0)"]
 s3 = ["boto3 (>=1.40,<2.0)"]
 
 [package.source]
 type = "git"
 url = "https://github.com/DiogoRibeiro7/data-platform-connectors.git"
-reference = "v0.1.0"
-resolved_reference = "f745c2ef2a3cbe7374fe31d4b9d677b8c1064e1e"
+reference = "v0.2.0"
+resolved_reference = "7f643583bc46a3ddeacce846074cba651289b9aa"
 
 [[package]]
 name = "data-platform-core"
@@ -1367,4 +1377,4 @@ serving = ["duckdb", "fastapi", "uvicorn"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "4feaf9f57e940d8d493ebfd1f5dddb2d88b9cc3e079cbb35163349236e1f2e10"
+content-hash = "dd9cbb5cfbe514b0918d87d203989c1eab4844df5b30f90cd544a0f34c0bb640"
