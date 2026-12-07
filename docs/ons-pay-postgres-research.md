@@ -102,8 +102,8 @@ the existing standalone client (adjust the source pins for a different approved
 vintage):
 
 ```bash
-python3 scripts/ons_pay_reader.py --base-url http://127.0.0.1:8000
-python3 scripts/ons_pay_reader.py --base-url http://127.0.0.1:8000 \
+python3 examples/ons_pay_reader.py --base-url http://127.0.0.1:8000
+python3 examples/ons_pay_reader.py --base-url http://127.0.0.1:8000 \
   --target-id neon-dev-ons \
   --registry-commit f407638aa9795b0a71d3bfe92eaf8b3dd344d7ba \
   --source-sha256 <sha256> \
@@ -183,7 +183,7 @@ Source approvals and licensing remain in `DiogoRibeiro7/data`.
 
 ## Python consumer in an independent process
 
-[`scripts/ons_pay_reader.py`](https://github.com/DiogoRibeiro7/data-platform-lab/blob/41d96ffee3c3b6e59334e2a74820c529ff53e0eb/scripts/ons_pay_reader.py) uses only the standard
+[`examples/ons_pay_reader.py`](../examples/ons_pay_reader.py) uses only the standard
 library. Its typed `AcceptedVintage`, `GeographyYearRow` and `GeographyYearPage`
 records retain source and acceptance fingerprints. It bounds HTTP responses,
 checks response identities and fails nonzero on invalid/unavailable data.

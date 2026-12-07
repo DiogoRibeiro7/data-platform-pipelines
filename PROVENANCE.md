@@ -307,7 +307,7 @@ target whose content is identical. The lab keeps its pages until its cleanup pha
 | `docs/ons-pay-monitoring.md` | `docs/ons-pay-monitoring.md` | copied |
 | `docs/ons-pay-offline-transform.md` | `docs/ons-pay-offline-transform.md` | copied |
 | `docs/ons-pay-portable-publishing.md` | `docs/ons-pay-portable-publishing.md` | copied |
-| `docs/ons-pay-postgres-research.md` | `docs/ons-pay-postgres-research.md` | copied; the ONS source file's SHA-256 (twice) replaced with `<sha256>` |
+| `docs/ons-pay-postgres-research.md` | `docs/ons-pay-postgres-research.md` | copied; the ONS source file's SHA-256 (twice) replaced with `<sha256>`; the reader script's link and its two relative command paths point to `examples/ons_pay_reader.py`, where P6-3 moved it |
 | `docs/ons-pay-postgres-workflow.md` | `docs/ons-pay-postgres-workflow.md` | copied; five SHA-256 values replaced with `<sha256>`: the ONS source file's, and the source-plan and observed sink fingerprints of the two Gold tables |
 | `docs/ons-pay-publishing-demo.md` | `docs/ons-pay-publishing-demo.md` | copied |
 | `docs/ons-pay-publishing-readiness.md` | `docs/ons-pay-publishing-readiness.md` | copied; nine GitHub Actions run and artifact links removed (link texts kept), with a note that their run evidence is kept in the operator's private cutover ledger |
@@ -324,7 +324,7 @@ target whose content is identical. The lab keeps its pages until its cleanup pha
 | `docs/gdp-resilience-gold.md` | `docs/gdp-resilience-gold.md` | copied; the Silver run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
 | `docs/gdp-resilience-ingestion.md` | `docs/gdp-resilience-ingestion.md` | copied |
 | `docs/gdp-resilience-postgres.md` | `docs/gdp-resilience-postgres.md` | copied; the Gold integration run's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
-| `docs/gdp-resilience-reader.md` | `docs/gdp-resilience-reader.md` | copied; the publication proof's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-reader.md` | `docs/gdp-resilience-reader.md` | copied; the publication proof's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger; the reader script's link and its two command paths point to `examples/gdp_reader.py`, where P6-3 moved it |
 | `docs/gdp-resilience-silver.md` | `docs/gdp-resilience-silver.md` | copied; the Bronze replay run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
 | `docs/registry-ingestion.md` | `docs/registry-ingestion.md` | copied; bucket names: the curated archive's (twice) -> `example-bucket`, the registry mirror's -> `example-mirror-bucket` |
 | `docs/registry-handoff-ingestion.md` | `docs/registry-handoff-ingestion.md` | copied |
@@ -346,7 +346,7 @@ target whose content is identical. The lab keeps its pages until its cleanup pha
 | `docs/proposals/household-wealth-debt-panel-proposal.md` | `docs/household-wealth-debt-panel-proposal.md` | copied |
 | `docs/proposals/ibiza-tourism-clubs-history-proposal.md` | `docs/ibiza-tourism-clubs-history-proposal.md` | copied |
 | `docs/proposals/ine-rents-registry-proposal.md` | `docs/ine-rents-registry-proposal.md` | copied; the candidate file's SHA-256 (twice) replaced with `<sha256>`, after which `ruff format` (which formats the Python blocks of Markdown files) joined the shortened `assert` expression onto one line |
-| `docs/proposals/llm-political-reference-proposal.md` | `docs/llm-political-reference-proposal.md` | copied; the research companion's reproduction-run GitHub Actions link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger; the CHES file's SHA-256 replaced with `<sha256>` |
+| `docs/proposals/llm-political-reference-proposal.md` | `docs/llm-political-reference-proposal.md` | copied; the CHES file's SHA-256 replaced with `<sha256>` |
 | `docs/proposals/new-york-dance-clubs-proposal.md` | `docs/new-york-dance-clubs-proposal.md` | copied |
 | `docs/proposals/oecd-health-systems-panel-proposal.md` | `docs/oecd-health-systems-panel-proposal.md` | copied |
 | `docs/proposals/portugal-electronic-music-1990s-proposal.md` | `docs/portugal-electronic-music-1990s-proposal.md` | copied |

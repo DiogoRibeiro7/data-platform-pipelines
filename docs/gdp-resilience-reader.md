@@ -89,13 +89,13 @@ reconciliation intentionally favors correctness over low-latency serving.
 
 ## Independent clients
 
-The [Python reader](https://github.com/DiogoRibeiro7/data-platform-lab/blob/41d96ffee3c3b6e59334e2a74820c529ff53e0eb/scripts/gdp_reader.py) requires only the standard
+The [Python reader](../examples/gdp_reader.py) requires only the standard
 library. It checks exact acceptance fingerprints, page identity, natural keys,
 finite values and the requested filters. From the repository root:
 
 ```bash
-python scripts/gdp_reader.py
-python scripts/gdp_reader.py --target-id neon-dev-gdp \
+python examples/gdp_reader.py
+python examples/gdp_reader.py --target-id neon-dev-gdp \
   --vintage-sha256 FULL_GOLD_VINTAGE_SHA256 \
   --table country_economy_year --country-iso3 PRT \
   --start-year 2000 --end-year 2024
