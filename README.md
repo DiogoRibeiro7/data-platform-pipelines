@@ -70,7 +70,35 @@ has not arrived yet.
 | `data_platform_pipelines.gdp_resilience.deploy_cli` | `gdp-resilience-deploy`, one approved stage at a time: `plan`, `prepare`, `preview`, `init-schema`, `publish`, `verify` |
 | `examples/gdp_reader.py`, `examples/ons_pay_reader.py`, `examples/research_data.R` | the lab's standalone reader clients (Python standard library, and R), which the live tests run against the loopback APIs and the research data command |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
+| `data_platform_pipelines.ons_pay.curation` | model one verified ONS pay snapshot, from its registry ingestion receipt, as audited, immutable Silver and Gold Parquet; the SQL is `ons_pay/sql/` |
+| `data_platform_pipelines.ons_pay.curation_cli` | `ons-pay-curate` |
+| `data_platform_pipelines.ons_pay.catalog` | discover vetted curation receipts and query the fixed curated Parquet tables, read-only |
+| `data_platform_pipelines.ons_pay.refresh` | verify, ingest, curate and audit pinned ONS pay snapshots from checkouts or over HTTPS, or stop after a load-only raw load |
+| `data_platform_pipelines.ons_pay.refresh_job` | read a saved refresh job, identified by the SHA-256 of its bytes |
+| `data_platform_pipelines.ons_pay.job_preparation` | prepare and save refresh jobs |
+| `data_platform_pipelines.ons_pay.refresh_cli` | `ons-pay-refresh` |
+| `data_platform_pipelines.ons_pay.transform` | curate a completed raw-load batch, with its own audit |
+| `data_platform_pipelines.ons_pay.transform_cli` | `ons-pay-transform` |
+| `data_platform_pipelines.ons_pay.monitoring.batch_audit` | the completed-run records that the refresh and transformation monitors share |
+| `data_platform_pipelines.ons_pay.monitoring.transform_audits` | verify transformation audits and the evidence they link |
+| `data_platform_pipelines.ons_pay.monitoring.monitor` | integrity, freshness and audit checks of a pinned vintage, as JSON or Prometheus metrics |
+| `data_platform_pipelines.ons_pay.monitoring.monitor_cli` | `ons-pay-monitor` |
+| `data_platform_pipelines.ons_pay.monitoring.job_status` | the status and success age of a saved job, from its audits |
+| `data_platform_pipelines.ons_pay.monitoring.job_status_cli` | `ons-pay-job-status` |
+| `data_platform_pipelines.ons_pay.monitoring.load_verification` | check stored raw loads, local or S3, without downloading or writing |
+| `data_platform_pipelines.ons_pay.monitoring.load_verification_cli` | `ons-pay-load-verify` |
 | **P6-5a ONS publication** | ONS pay publication plans, sinks, reconciliation, gate and evidence |
+| `data_platform_pipelines.ons_pay.publish_plan` | prepare a deterministic, read-only relational or document publication plan of one pinned ONS pay Gold table, identified by the SHA-256 of its records |
+| `data_platform_pipelines.ons_pay.publish_plan_cli` | `ons-pay-publish-plan` |
+| `data_platform_pipelines.ons_pay.publish_sinks` | publish a validated plan through an injected PostgreSQL connection (idempotent upserts in one transaction) or MongoDB collection (replacements by stable ID); the Gold tables' definitions for the dataset service |
+| `data_platform_pipelines.ons_pay.publish_reconcile` | read a published vintage back, read-only, and compare it with its plan |
+| `data_platform_pipelines.ons_pay.publish_gate` | accept a publication only when the plan, the write receipt and the read-back agree |
+| `data_platform_pipelines.ons_pay.publish_evidence` | immutable, content-addressed publication records in an append-only local archive |
+| `data_platform_pipelines.ons_pay.publish_evidence_cli` | `ons-pay-publication-history` |
+| `data_platform_pipelines.ons_pay.publish_cli` | `ons-pay-publish`: preview, publish or verify one pinned vintage, with optional recorded evidence and accepted baselines |
+| `data_platform_pipelines.ons_pay.monitoring.publication_status` | the outcome and freshness of the latest archived attempt for one target, as JSON or Prometheus metrics |
+| `data_platform_pipelines.ons_pay.monitoring.publication_status_cli` | `ons-pay-publication-status` |
+| `infra/postgres-datasets-test/compose.yaml`, `sql/platform/001_pipeline_runs.sql` | the disposable PostgreSQL instance that the dataset service's live test starts, owns and restarts, and the run-metadata table that test creates there |
 | **P6-5b ONS serving and releases** | ONS pay PostgreSQL catalogue, API, comparison and release store |
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
@@ -118,7 +146,13 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `gdp_resilience.reader_api`, `gdp_resilience.reader_cli` | `serving`, which also installs the DuckDB that the reader's Gold check needs |
 | `gdp_resilience.deploy`, `gdp_resilience.deploy_cli` (`prepare --backend r2`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-4 ONS refresh and monitoring** | |
+| `ons_pay.curation`, `ons_pay.curation_cli`; `ons_pay.refresh`, `ons_pay.refresh_cli` and `ons_pay.transform`, `ons_pay.transform_cli`, except previews (`--dry-run`) and load-only runs | `analytics` or `serving` (DuckDB) |
+| `ons_pay.catalog` (queries and table checks), `ons_pay.monitoring.monitor`, `ons_pay.monitoring.monitor_cli` | `analytics` or `serving` (DuckDB) |
+| `ons_pay.refresh_cli`, `ons_pay.transform_cli`, `ons_pay.monitoring.load_verification_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-5a ONS publication** | |
+| `ons_pay.publish_plan`, `ons_pay.publish_plan_cli`, `ons_pay.publish_cli` (every operation rebuilds the plan from the Gold files) | `analytics` or `serving` (DuckDB) |
+| `ons_pay.publish_cli` (`--apply`, `--verify` with `--sink postgresql`) | `postgresql` |
+| `ons_pay.publish_cli` (`--apply`, `--verify` with `--sink mongodb`) | `mongodb` |
 | **P6-5b ONS serving and releases** | |
 | **P6-6 ONS alerting** | |
 | **P6-7 Promotion** | |

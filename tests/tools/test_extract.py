@@ -513,7 +513,7 @@ def test_the_pipelines_module_map_follows_the_plan() -> None:
         for target in real.aliases.values()
     )
     assert real.equivalents == {"data_platform_lab.cli.main": "data_platform_pipelines.cli.main"}
-    assert len(real.moves) == 65 and len(real.files) == 15
+    assert len(real.moves) == 65 and len(real.files) == 17
     assert all(target.startswith("data_platform_pipelines.") for target in real.moves.values())
     assert set(real.move_groups.values()) == {
         "P6-1",

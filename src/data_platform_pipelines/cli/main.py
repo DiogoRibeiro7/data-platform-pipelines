@@ -28,10 +28,24 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     "gdp-resilience-deploy": ("data_platform_pipelines.gdp_resilience.deploy_cli", "main"),
     "gdp-resilience-postgres": ("data_platform_pipelines.gdp_resilience.postgres_cli", "main"),
     "gdp-resilience-serve": ("data_platform_pipelines.gdp_resilience.reader_cli", "main"),
-    # P6-4 ONS refresh and monitoring: ons-pay-curate, ons-pay-refresh, ons-pay-transform,
-    #      ons-pay-monitor, ons-pay-job-status, ons-pay-load-verify
-    # P6-5a ONS publication: ons-pay-publish, ons-pay-publish-plan, ons-pay-publication-history,
-    #       ons-pay-publication-status
+    # P6-4 ONS refresh and monitoring
+    "ons-pay-curate": ("data_platform_pipelines.ons_pay.curation_cli", "main"),
+    "ons-pay-job-status": ("data_platform_pipelines.ons_pay.monitoring.job_status_cli", "main"),
+    "ons-pay-load-verify": (
+        "data_platform_pipelines.ons_pay.monitoring.load_verification_cli",
+        "main",
+    ),
+    "ons-pay-monitor": ("data_platform_pipelines.ons_pay.monitoring.monitor_cli", "main"),
+    "ons-pay-refresh": ("data_platform_pipelines.ons_pay.refresh_cli", "main"),
+    "ons-pay-transform": ("data_platform_pipelines.ons_pay.transform_cli", "main"),
+    # P6-5a ONS publication
+    "ons-pay-publication-history": ("data_platform_pipelines.ons_pay.publish_evidence_cli", "main"),
+    "ons-pay-publication-status": (
+        "data_platform_pipelines.ons_pay.monitoring.publication_status_cli",
+        "main",
+    ),
+    "ons-pay-publish": ("data_platform_pipelines.ons_pay.publish_cli", "main"),
+    "ons-pay-publish-plan": ("data_platform_pipelines.ons_pay.publish_plan_cli", "main"),
     # P6-5b ONS serving and releases: ons-pay-serve, ons-pay-compare
     # P6-6 ONS alerting: ons-pay-release
     # P6-7 Promotion: neon-production, ons-pay-postgres
@@ -51,6 +65,8 @@ def _build_parser() -> argparse.ArgumentParser:
         prog="data-platform-pipelines",
         description="Run one data-platform pipeline command.",
         epilog=_epilog(),
+        # The command list is printed as one line: wrapping would split names at their hyphens.
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "command",

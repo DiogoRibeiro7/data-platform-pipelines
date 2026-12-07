@@ -58,7 +58,12 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     ("psycopg", f"{PACKAGE}.gdp_resilience.reader"),
     ("uvicorn", f"{PACKAGE}.gdp_resilience.reader_cli"),
     # P6-4 ONS refresh and monitoring
+    ("duckdb", f"{PACKAGE}.ons_pay.catalog"),
+    ("duckdb", f"{PACKAGE}.ons_pay.curation"),
     # P6-5a ONS publication
+    ("duckdb", f"{PACKAGE}.ons_pay.publish_plan"),
+    ("psycopg", f"{PACKAGE}.ons_pay.publish_cli"),
+    ("pymongo", f"{PACKAGE}.ons_pay.publish_cli"),
     # P6-5b ONS serving and releases
     # P6-6 ONS alerting
     # P6-7 Promotion

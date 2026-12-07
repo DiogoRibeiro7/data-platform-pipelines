@@ -62,7 +62,85 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.mypy]
 python_version = "3.11"
+# Type-check for Linux on every runner, as the extraction checks do: the pipelines run on Linux,
+# and the ONS publication evidence archive uses POSIX-only names (os.O_DIRECTORY, os.O_NOFOLLOW,
+# fcntl.flock) that typeshed hides on Windows. Its tests skip on Windows.
+platform = "linux"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
 exclude = ["^tests/tools/fixtures/"]
+
+# P6-4 ONS refresh and monitoring: test files copied from the lab, which type-checks its sources
+# only. They stay byte-for-byte copies apart from their imports, so the error codes their bodies
+# raise under --strict (untyped fixtures read as `object`, optional results used directly, private
+# names reached through a module) are not reported for them; every other check still applies.
+[[tool.mypy.overrides]]
+module = [
+    "test_ons_pay_audit_clock_steps",
+    "test_ons_pay_batch_audit",
+    "test_ons_pay_curation",
+    "test_ons_pay_job_preparation",
+    "test_ons_pay_job_status",
+    "test_ons_pay_load_only",
+    "test_ons_pay_load_verification",
+    "test_ons_pay_monitor",
+    "test_ons_pay_observability_export",
+    "test_ons_pay_refresh",
+    "test_ons_pay_refresh_guard",
+    "test_ons_pay_refresh_job",
+    "test_ons_pay_remote_refresh",
+    "test_ons_pay_s3_live",
+    "test_ons_pay_s3_storage",
+    "test_ons_pay_s3_verification",
+    "test_ons_pay_transform",
+    "test_ons_pay_transform_monitor",
+    "test_registry_fetch_retries",
+    "test_registry_verified_reuse",
+]
+disable_error_code = [
+    "arg-type",
+    "attr-defined",
+    "call-overload",
+    "import-untyped",
+    "index",
+    "method-assign",
+    "no-any-return",
+    "operator",
+    "return-value",
+    "union-attr",
+]
+# Some of the lab's own `type: ignore[...]` comments name the codes disabled above.
+warn_unused_ignores = false
+
+# P6-5a ONS publication: the copied test files whose bodies raise errors under --strict (fakes
+# passed where a protocol is expected, JSON read as `object`, records mutated through typed
+# aliases), for the same reason as above; every other check still applies.
+[[tool.mypy.overrides]]
+module = [
+    "test_ons_pay_publication_metrics",
+    "test_ons_pay_publication_status",
+    "test_ons_pay_publish_baseline",
+    "test_ons_pay_publish_cli",
+    "test_ons_pay_publish_evidence",
+    "test_ons_pay_publish_gate",
+    "test_ons_pay_publish_mongodb_live",
+    "test_ons_pay_publish_plan",
+    "test_ons_pay_publish_reconcile",
+    "test_ons_pay_publish_sinks",
+    "test_registry_fetch",
+]
+disable_error_code = [
+    "arg-type",
+    "assignment",
+    "attr-defined",
+    "call-overload",
+    "comparison-overlap",
+    "index",
+    "list-item",
+    "no-any-return",
+    "no-untyped-def",
+    "union-attr",
+    "var-annotated",
+]
+warn_unused_ignores = false
