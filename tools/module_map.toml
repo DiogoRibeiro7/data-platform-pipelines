@@ -149,6 +149,13 @@ tests = "python/tests"
 "data_platform_lab.observability.ons_pay_publication_status" = "data_platform_pipelines.ons_pay.monitoring.publication_status"
 "data_platform_lab.observability.ons_pay_publication_status_cli" = "data_platform_pipelines.ons_pay.monitoring.publication_status_cli"
 
+# What test_postgres_dataset_service_live reads from the repository: the Compose file of the
+# PostgreSQL instance it starts, owns and restarts itself, and the run-metadata table it creates
+# there. Neither is a pipeline: they stay at the lab's paths so that the test reads them unchanged.
+[files.P6-5a]
+"infra/postgres-datasets-test/compose.yaml" = "infra/postgres-datasets-test/compose.yaml"
+"sql/platform/001_pipeline_runs.sql" = "sql/platform/001_pipeline_runs.sql"
+
 # ------------------------------------------------------------------ P6-5b ONS serving and releases
 [moves.P6-5b]
 "data_platform_lab.serving.postgres_catalog" = "data_platform_pipelines.ons_pay.postgres_catalog"

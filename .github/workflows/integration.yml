@@ -25,20 +25,20 @@ jobs:
     timeout-minutes: 30
     # The services, with the lab's images and local throwaway credentials (never a secret):
     #
-    # services:
-    #   postgres:
-    #     image: postgres:18.6
-    #     env:
-    #       POSTGRES_USER: pipelines
-    #       POSTGRES_PASSWORD: pipelines
-    #       POSTGRES_DB: pipelines
-    #     ports: ["5432:5432"]
-    #     options: >-
-    #       --health-cmd "pg_isready -U pipelines -d pipelines"
-    #       --health-interval 5s --health-timeout 5s --health-retries 20
-    #   mongodb:
-    #     image: mongo:9.0.4
-    #     ports: ["27017:27017"]
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: pipelines
+          POSTGRES_PASSWORD: pipelines
+          POSTGRES_DB: pipelines
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pipelines -d pipelines"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mongodb:
+        image: mongo:9.0.4
+        ports: ["27017:27017"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -120,6 +120,25 @@ jobs:
 
 
       # P6-5a ONS publication
+      - name: ONS publication to the PostgreSQL service
+        env:
+          ONS_PAY_LIVE_POSTGRES: "1"
+          ONS_PAY_POSTGRES_DSN: postgresql://pipelines:pipelines@127.0.0.1:5432/pipelines
+        run: poetry run pytest -q tests/test_ons_pay_publish_postgres_live.py
+
+      - name: ONS publication to the MongoDB service
+        env:
+          ONS_PAY_LIVE_MONGODB: "1"
+          # A credential-free loopback address: the test refuses any other.
+          ONS_PAY_MONGODB_URI: mongodb://127.0.0.1:27017
+        run: poetry run pytest -q tests/test_ons_pay_publish_mongodb_live.py
+
+      - name: PostgreSQL dataset service, in a Compose project of its own
+        env:
+          # The test starts, restarts and removes its own PostgreSQL from
+          # infra/postgres-datasets-test/compose.yaml, on a random loopback port.
+          DPL_POSTGRES_SERVICE_LIVE: "1"
+        run: poetry run pytest -q tests/test_postgres_dataset_service_live.py
 
       # P6-5b ONS serving and releases
 

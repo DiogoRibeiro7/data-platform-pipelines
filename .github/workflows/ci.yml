@@ -288,6 +288,59 @@ jobs:
               assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-5a ONS publication
+          # The four commands run from the console script without a source, a sink or a setting,
+          # and the publish command refuses a vintage that was never curated before it loads a
+          # driver. A write or read-back imports its driver only then: without the mongodb extra,
+          # the command names the missing driver instead of connecting.
+          import types
+
+          from data_platform_pipelines.ons_pay import publish_cli
+
+          environment = {
+              k: v
+              for k, v in os.environ.items()
+              if not k.startswith(("DPL_", "AWS_", "ONS_PAY_", "DATABASE_URL"))
+          }
+          selection = [
+              "--data-root", "missing", "--model-version", "1", "--registry-commit", "a" * 40,
+              "--source-sha256", "b" * 64, "--sink", "postgresql", "--table", "geography_year",
+          ]
+          for arguments, code, expected in (
+              (["ons-pay-publish-plan", "--help"], 0, "--shape"),
+              (["ons-pay-publish", "--help"], 0, "--record-evidence"),
+              (["ons-pay-publish", *selection, "--apply"], 2, '"source_validation_failed"'),
+              (["ons-pay-publication-history", "--data-root", "missing"], 0, '"records": []'),
+              (["ons-pay-publication-status", *selection], 1, '"no_attempts"'),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
+          if extra == "mongodb":
+              assert importlib.util.find_spec("pymongo") is not None
+          else:
+              sink = types.SimpleNamespace(
+                  sink="mongodb", table="geography_year", env_file=None, verify=False,
+                  statement_timeout_ms=None, lock_timeout_ms=None,
+              )
+              settings = {
+                  "ONS_PAY_MONGODB_URI": "mongodb://example.invalid",
+                  "ONS_PAY_MONGODB_DATABASE": "example_db",
+              }
+              try:
+                  with publish_cli._open_sink(
+                      sink, settings, postgres_connection=None, mongo_collection=None
+                  ):
+                      pass
+              except publish_cli._ConfigurationError as error:
+                  assert "Install the pymongo driver" in str(error), error
+              else:
+                  raise AssertionError("pymongo loaded without the mongodb extra")
 
           # P6-5b ONS serving and releases
 
