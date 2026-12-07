@@ -61,6 +61,14 @@ has not arrived yet.
 | `data_platform_pipelines.gdp_resilience.gold_cli` | `gdp-resilience-gold` |
 | `configs/gdp-resilience-sources.json` | the reviewed source inventory: each snapshot's registry commit and every object's path, SHA-256 and size |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
+| `data_platform_pipelines.gdp_resilience.postgres` | bind a Gold receipt to the source pins and its exact Silver receipt, verify every Gold file, type and row before connecting, and publish the vintage's four tables into the versioned `dpl_gdp_v1` schema in one transaction, or verify them without changing an accepted vintage; the schema and its grants have a fixed digest |
+| `data_platform_pipelines.gdp_resilience.postgres_cli` | `gdp-resilience-postgres`: a local preview, and `init-schema`, `apply` and `verify` on an explicit `local-*` or `neon-dev-*` target, each with its own admin, writer or reader DSN |
+| `data_platform_pipelines.gdp_resilience.reader` | read one explicitly selected, locally verified Gold vintage through a read-only PostgreSQL snapshot, reconciling the whole selected table before each page |
+| `data_platform_pipelines.gdp_resilience.reader_api` | the loopback research API over that reader, which `create_app` builds with FastAPI |
+| `data_platform_pipelines.gdp_resilience.reader_cli` | `gdp-resilience-serve`: serve one exact vintage on 127.0.0.1 with the dedicated reader DSN |
+| `data_platform_pipelines.gdp_resilience.deploy` | the operator-controlled deployment: a metadata-only plan; local preparation of Bronze (in a local store or a reviewed private R2 bucket), Silver and Gold, with a receipt; then schema initialisation, publication and independent read-back on a reviewed database target |
+| `data_platform_pipelines.gdp_resilience.deploy_cli` | `gdp-resilience-deploy`, one approved stage at a time: `plan`, `prepare`, `preview`, `init-schema`, `publish`, `verify` |
+| `examples/gdp_reader.py`, `examples/ons_pay_reader.py`, `examples/research_data.R` | the lab's standalone reader clients (Python standard library, and R), which the live tests run against the loopback APIs and the research data command |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
 | `data_platform_pipelines.ons_pay.curation` | model one verified ONS pay snapshot, from its registry ingestion receipt, as audited, immutable Silver and Gold Parquet; the SQL is `ons_pay/sql/` |
 | `data_platform_pipelines.ons_pay.curation_cli` | `ons-pay-curate` |
@@ -133,6 +141,10 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `gdp_resilience.silver`, `gdp_resilience.gold`, `gdp_resilience.silver_cli` and `gdp_resilience.gold_cli` (`--apply`) | `analytics` |
 | `gdp_resilience.bronze`, `gdp_resilience.silver_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-3 GDP serving and deploy** | |
+| `gdp_resilience.postgres` (`load_gold`), `gdp_resilience.postgres_cli` (`apply`, `verify`) and `gdp_resilience.deploy_cli` (`prepare`, `preview`, `publish`, `verify`) | `analytics` |
+| `gdp_resilience.postgres`, `gdp_resilience.reader` and `gdp_resilience.deploy`, and the commands that connect: `gdp-resilience-postgres` (`init-schema`, `apply`, `verify`) and `gdp-resilience-deploy` (`init-schema`, `publish`, `verify`) | `postgresql` |
+| `gdp_resilience.reader_api`, `gdp_resilience.reader_cli` | `serving`, which also installs the DuckDB that the reader's Gold check needs |
+| `gdp_resilience.deploy`, `gdp_resilience.deploy_cli` (`prepare --backend r2`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-4 ONS refresh and monitoring** | |
 | `ons_pay.curation`, `ons_pay.curation_cli`; `ons_pay.refresh`, `ons_pay.refresh_cli` and `ons_pay.transform`, `ons_pay.transform_cli`, except previews (`--dry-run`) and load-only runs | `analytics` or `serving` (DuckDB) |
 | `ons_pay.catalog` (queries and table checks), `ons_pay.monitoring.monitor`, `ons_pay.monitoring.monitor_cli` | `analytics` or `serving` (DuckDB) |
