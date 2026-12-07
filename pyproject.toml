@@ -108,3 +108,35 @@ disable_error_code = [
 ]
 # Some of the lab's own `type: ignore[...]` comments name the codes disabled above.
 warn_unused_ignores = false
+
+# P6-5a ONS publication: the copied test files whose bodies raise errors under --strict (fakes
+# passed where a protocol is expected, JSON read as `object`, records mutated through typed
+# aliases), for the same reason as above; every other check still applies.
+[[tool.mypy.overrides]]
+module = [
+    "test_ons_pay_publication_metrics",
+    "test_ons_pay_publication_status",
+    "test_ons_pay_publish_baseline",
+    "test_ons_pay_publish_cli",
+    "test_ons_pay_publish_evidence",
+    "test_ons_pay_publish_gate",
+    "test_ons_pay_publish_mongodb_live",
+    "test_ons_pay_publish_plan",
+    "test_ons_pay_publish_reconcile",
+    "test_ons_pay_publish_sinks",
+    "test_registry_fetch",
+]
+disable_error_code = [
+    "arg-type",
+    "assignment",
+    "attr-defined",
+    "call-overload",
+    "comparison-overlap",
+    "index",
+    "list-item",
+    "no-any-return",
+    "no-untyped-def",
+    "union-attr",
+    "var-annotated",
+]
+warn_unused_ignores = false

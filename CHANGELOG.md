@@ -97,6 +97,30 @@ pull requests never edit the same lines.
 
 ### P6-5a ONS publication
 
+- From `data-platform-lab` at `41d96ff`, as P6-4 (nothing here differs from `3c77d31`), copied by
+  `tools/extract.py`: `ons_pay.publish_plan`, `ons_pay.publish_plan_cli`,
+  `ons_pay.publish_sinks`, `ons_pay.publish_reconcile`, `ons_pay.publish_gate`,
+  `ons_pay.publish_evidence`, `ons_pay.publish_evidence_cli` and `ons_pay.publish_cli` (the
+  lab's `serving.publish_*`), and `ons_pay.monitoring.publication_status` and
+  `publication_status_cli` (`observability.ons_pay_publication_status*`). Only imports changed,
+  except that the planner imports DuckDB where it reads the Gold table, so that it imports
+  without the `analytics` extra, the publish command names each driver it imports literally,
+  so that the boundary test sees which one loads, and one docstring names the Neon reader's
+  module here.
+- The `ons-pay-publish`, `ons-pay-publish-plan`, `ons-pay-publication-history` and
+  `ons-pay-publication-status` commands, with the lab's names.
+- Tests: the lab's publication plan, sink, reconciliation, gate, evidence, baseline, command,
+  status and metrics tests, its Neon environment, service-table and dataset-service tests, its
+  registry fetch test, which now imports the helpers it shares from `tests/support/`, and its
+  live PostgreSQL, MongoDB and dataset-service tests, behind their opt-in variables (the
+  evidence test of the release pointer waits for P6-5b's release store), and
+  `tests/test_lab_compatibility_ons_publication.py`, which compares plans and record
+  identities, the SQL, rows and documents the sinks issue, reconciliation and gate reports,
+  evidence bytes and identities, the archive, publication-status reports and metrics, and
+  every command's JSON and refusals with values frozen from the lab's own code.
+- CI: the wheel check of the four commands and of the MongoDB driver's extra; the integration
+  workflow starts its PostgreSQL and MongoDB services and runs the three live tests.
+
 ### P6-5b ONS serving and releases
 
 ### P6-6 ONS alerting
