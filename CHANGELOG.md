@@ -51,6 +51,17 @@ pull requests never edit the same lines.
 
 ### P6-8 Economic dashboard
 
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`:
+  `economic_dashboard.bundle` (the lab's `serving.economic_dashboard`) and
+  `scripts/economic_dashboard_bundle.mjs`. Besides the imports, the dashboard repository that
+  the lab names in the code is now a parameter with no default: `source_repository` of
+  `inventory`, `publish` and `retrieve` and the required `--source-repository`, and the
+  script's second argument. Both refuse a repository that is not `owner/name`.
+- Tests: the lab's bundle test, with a fictional repository, and
+  `tests/test_lab_compatibility_dashboard.py`, which compares archive keys and objects,
+  read-backs, the script's bundles and manifests, and every refusal with values frozen from the
+  lab's own code, and checks the new parameter.
+
 ### P6-9 Research refresh
 
 ### P6-10 Composed CLI
