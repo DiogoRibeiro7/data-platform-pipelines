@@ -45,6 +45,13 @@ has not arrived yet.
 |---|---|
 | `data_platform_pipelines.cli.main` | `data-platform-pipelines`, the command dispatcher ([below](#command-line)) |
 | **P6-1 Foundations** | registry handoffs, the local run guard, the PostgreSQL dataset service |
+| `data_platform_pipelines.registry.handoff` | verify a SHA-pinned canonical registry handoff against an exact registry checkout, load its objects into a `BlobStore` and write a receipt |
+| `data_platform_pipelines.registry.fetch` | the same handoff fetched over HTTPS from its pinned URLs, with byte budgets, bounded retries and optional reuse of verified stored objects |
+| `data_platform_pipelines.registry.cli` | `registry-ingest` |
+| `data_platform_pipelines.orchestration.run_guard` | non-blocking, process-scoped guards for local writers |
+| `data_platform_pipelines.serving.postgres_service` | transactional migrations and read-only readiness of the curated PostgreSQL schema; the SQL is `serving/sql/0001_curated_dataset_service.sql` |
+| `data_platform_pipelines.serving.postgres_service_cli` | `postgres-service` |
+| `scripts/registry_ingest_inputs.py` | prepare a registry ingestion job's expected mirror inventory and verified raw cache from a clean registry checkout |
 | **P6-2 GDP data path** | GDP resilience bronze, silver and gold |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
@@ -83,6 +90,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | Module | Extra |
 |---|---|
 | **P6-1 Foundations** | |
+| `serving.postgres_service`, `serving.postgres_service_cli` (`--apply`, `--verify`) | `postgresql` |
+| `registry.cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-2 GDP data path** | |
 | **P6-3 GDP serving and deploy** | |
 | **P6-4 ONS refresh and monitoring** | |
