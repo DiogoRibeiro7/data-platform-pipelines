@@ -46,7 +46,8 @@ def test_without_a_command_it_prints_the_help_and_the_commands(
     cli.main([])
     output = capsys.readouterr().out
     assert output.startswith("usage: data-platform-pipelines")
-    assert f"Commands: {', '.join(sorted(cli._COMMANDS)) or 'none yet'}." in output
+    words = " ".join(output.split())  # argparse wraps the epilog to the terminal's width
+    assert f"Commands: {', '.join(sorted(cli._COMMANDS)) or 'none yet'}." in words
 
 
 def test_an_unknown_command_exits_non_zero_and_says_so(

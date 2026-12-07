@@ -53,6 +53,13 @@ has not arrived yet.
 | `data_platform_pipelines.serving.postgres_service_cli` | `postgres-service` |
 | `scripts/registry_ingest_inputs.py` | prepare a registry ingestion job's expected mirror inventory and verified raw cache from a clean registry checkout |
 | **P6-2 GDP data path** | GDP resilience bronze, silver and gold |
+| `data_platform_pipelines.gdp_resilience.bronze` | check the four GDP resilience registry snapshots against the independent pins of `configs/gdp-resilience-sources.json`, load them through the registry fetch and replay them from verified storage; `gdp-resilience-ingest` |
+| `data_platform_pipelines.gdp_resilience.decode` | decode the World Bank pages and Eurostat JSON-stat cubes into Silver rows that keep observed values, explicit nulls and absent cells apart |
+| `data_platform_pipelines.gdp_resilience.silver` | bind every Bronze receipt to the pinned handoffs, recheck the stored bytes and write six immutable typed Parquet tables with a receipt |
+| `data_platform_pipelines.gdp_resilience.silver_cli` | `gdp-resilience-silver` |
+| `data_platform_pipelines.gdp_resilience.gold` | derive the input vintage's identity from a Silver receipt, run the four SQL models (`gdp_resilience/sql/gdp_gold_*.sql`) and write the Gold tables with a receipt of every digest |
+| `data_platform_pipelines.gdp_resilience.gold_cli` | `gdp-resilience-gold` |
+| `configs/gdp-resilience-sources.json` | the reviewed source inventory: each snapshot's registry commit and every object's path, SHA-256 and size |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
 | **P6-5a ONS publication** | ONS pay publication plans, sinks, reconciliation, gate and evidence |
@@ -93,6 +100,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `serving.postgres_service`, `serving.postgres_service_cli` (`--apply`, `--verify`) | `postgresql` |
 | `registry.cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-2 GDP data path** | |
+| `gdp_resilience.silver`, `gdp_resilience.gold`, `gdp_resilience.silver_cli` and `gdp_resilience.gold_cli` (`--apply`) | `analytics` |
+| `gdp_resilience.bronze`, `gdp_resilience.silver_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-3 GDP serving and deploy** | |
 | **P6-4 ONS refresh and monitoring** | |
 | **P6-5a ONS publication** | |

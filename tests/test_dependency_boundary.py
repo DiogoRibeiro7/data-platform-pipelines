@@ -47,6 +47,7 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     ("psycopg", f"{PACKAGE}.serving.postgres_service"),
     ("psycopg", f"{PACKAGE}.serving.postgres_service_cli"),
     # P6-2 GDP data path
+    ("duckdb", f"{PACKAGE}.gdp_resilience.silver"),
     # P6-3 GDP serving and deploy
     # P6-4 ONS refresh and monitoring
     # P6-5a ONS publication

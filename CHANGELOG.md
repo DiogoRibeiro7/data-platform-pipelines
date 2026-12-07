@@ -51,6 +51,22 @@ pull requests never edit the same lines.
 
 ### P6-2 GDP data path
 
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`: `gdp_resilience.bronze`
+  (the lab's `ingestion.gdp_resilience_batch`), `gdp_resilience.decode`
+  (`curation.gdp_silver_decode`), `gdp_resilience.silver` and `gdp_resilience.silver_cli`
+  (`curation.gdp_silver*`), `gdp_resilience.gold` and `gdp_resilience.gold_cli`
+  (`curation.gdp_gold*`) with the four SQL models `sql/gdp_gold_*.sql`, and
+  `configs/gdp-resilience-sources.json`. Only imports and the SQL models' resource package
+  changed; the registry repository the batch accepts stays `DiogoRibeiro7/data`.
+- The `gdp-resilience-ingest`, `gdp-resilience-silver` and `gdp-resilience-gold` commands, with
+  the lab's names.
+- Tests: the lab's GDP batch, Silver and Gold tests, and `tests/test_lab_compatibility_gdp.py`,
+  which compares the source inventory, Bronze receipts and requests, decoded rows, Silver and Gold
+  receipts, Parquet bytes, the Gold vintage identity and SQL digests, refusals and command reports
+  with values frozen from the lab's own code.
+- DuckDB is paired with `gdp_resilience.silver` in the boundary test, and `tests/test_cli.py`
+  compares the help epilog with whitespace collapsed, since argparse now wraps it.
+
 ### P6-3 GDP serving and deploy
 
 ### P6-4 ONS refresh and monitoring
