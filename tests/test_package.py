@@ -88,7 +88,7 @@ def test_the_distribution_requires_core_connectors_and_dataexcept_by_tag() -> No
     ]
     assert _requirement("data-platform-connectors") == [
         "data-platform-connectors[postgresql,s3] @ "
-        "git+https://github.com/DiogoRibeiro7/data-platform-connectors.git@v0.1.0"
+        "git+https://github.com/DiogoRibeiro7/data-platform-connectors.git@v0.2.0"
     ]
     assert _requirement("dataexcept") == ["DataExcept (==1.2.0)"]
 
