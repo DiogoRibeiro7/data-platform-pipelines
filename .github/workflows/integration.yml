@@ -258,6 +258,30 @@ jobs:
       # P6-8 Economic dashboard
 
       # P6-9 Research refresh
+      # tests/test_gdp_deploy_live.py deploys the Gold vintage of P6-3's evidence into a database
+      # of its own, archives its ten tables in a local research archive and loads one back
+      # offline. It reuses P6-3's handoffs, object store and logins.
+      - name: "P6-9: GDP deployment and research archive (test_gdp_deploy_live)"
+        shell: bash
+        env:
+          DPL_GDP_DEPLOY_TEST: "1"
+          DPL_GDP_DEPLOY_ADMIN_DSN: postgresql://pipelines:pipelines@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_WRITER_DSN: postgresql://gdp_ci_writer:pipelines@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_READER_DSN: postgresql://gdp_ci_reader:pipelines@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_HANDOFFS: ${{ runner.temp }}/gdp-resilience-evidence/handoffs
+          DPL_GDP_DEPLOY_OBJECT_ROOT: ${{ runner.temp }}/gdp-resilience-store
+          DPL_GDP_DEPLOY_TEST_EVIDENCE: ${{ runner.temp }}/gdp-resilience-evidence/deployment-validation.json
+        run: |
+          set -euo pipefail
+          # The test refuses any database but dpl_gdp_deploy_ci on a loopback host.
+          poetry run python - <<'PY'
+          import psycopg
+
+          service = "postgresql://pipelines:pipelines@127.0.0.1:5432/pipelines"
+          with psycopg.connect(service, autocommit=True) as conn:
+              conn.execute("CREATE DATABASE dpl_gdp_deploy_ci")
+          PY
+          poetry run pytest -q tests/test_gdp_deploy_live.py
 
       # P6-10 Composed CLI
 

@@ -547,6 +547,53 @@ jobs:
           assert "--source-repository" in result.stderr, result.stderr
 
           # P6-9 Research refresh
+          # The model definitions are data-platform-lakehouse's frozen v1 objects, both commands
+          # refuse incomplete selections from the console script without a setting, and the
+          # adapters load DuckDB only to check a candidate, from the analytics or serving extra.
+          import hashlib
+          import os
+          import tempfile
+
+          from data_platform_lakehouse.archive import models_v1
+
+          from data_platform_pipelines.archive import adapters, definitions
+
+          assert importlib.metadata.version("data-platform-lakehouse") == "0.2.0"
+          assert definitions.DEFINITIONS is models_v1.DEFINITIONS, definitions.DEFINITIONS
+          assert definitions.unit is models_v1.unit and len(models_v1.DEFINITIONS) == 13
+          environment = {
+              k: v for k, v in os.environ.items() if not k.startswith(("DPL_", "AWS_"))
+          }
+          job = ["--job", "missing.json"]
+          for arguments, code, expected in (
+              (["research-refresh", "plan", *job], 1, "Research refresh failed"),
+              (["research-refresh", "verify", *job], 2, "Select an explicit archive backend"),
+              (["research-data", "models"], 0, '"state":"model_defined"'),
+              (["research-data", "archive-ons"], 2, "Select the exact ONS curation root"),
+              (["research-data", "archive-gdp"], 2, "Select the exact GDP preparation receipt"),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
+          with tempfile.TemporaryDirectory() as directory:
+              candidate = pathlib.Path(directory) / "candidate.parquet"
+              candidate.write_bytes(b"not Parquet")
+              sha = hashlib.sha256(b"not Parquet").hexdigest()
+              definition = models_v1.DEFINITIONS["ons-pay.geography_year"]
+              try:
+                  adapters.candidate(definition, candidate, sha, 1)
+              except ModuleNotFoundError as error:
+                  assert extra not in ("analytics", "serving") and error.name == "duckdb", error
+              except Exception as error:
+                  assert extra in ("analytics", "serving"), error
+              else:
+                  raise AssertionError("a file that is not Parquet passed as a candidate")
 
           # P6-10 Composed CLI
 
