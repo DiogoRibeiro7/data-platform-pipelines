@@ -8,9 +8,10 @@ there unmodified.
 - Source repository: <https://github.com/DiogoRibeiro7/data-platform-lab>
 - Source commit: [`3c77d3129c0fd0676b63c0ffa518bc9b7d261211`](https://github.com/DiogoRibeiro7/data-platform-lab/tree/3c77d3129c0fd0676b63c0ffa518bc9b7d261211)
 - Licence: MIT, with the source repository's copyright notice ([LICENSE](LICENSE))
-- Depends on: `data-platform-core` `v0.2.0` and `data-platform-connectors` `v0.1.0`, the tags
-  that the lab itself requires, so an import of a lab module that is an alias of a core or
-  connectors module names the same code here.
+- Depends on: `data-platform-core` `v0.2.0` and `data-platform-connectors` `v0.2.0`, the tags
+  that the lab itself requires (connectors from the lab's pull request #189; the source commit
+  requires `v0.1.0`, whose modules are unchanged in `v0.2.0`), so an import of a lab module that
+  is an alias of a core or connectors module names the same code here.
 
 Treatments:
 

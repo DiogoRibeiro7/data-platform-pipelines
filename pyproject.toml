@@ -10,9 +10,12 @@ packages = [{ include = "data_platform_pipelines", from = "src" }]
 [tool.poetry.dependencies]
 python = ">=3.11,<3.15"
 # The lab's own constraints (python/pyproject.toml at the source commit): core with its manifest
-# extra, connectors with the S3 and PostgreSQL drivers, and DataExcept.
+# extra, connectors with the S3 and PostgreSQL drivers, and DataExcept. Connectors is at tag
+# v0.2.0 rather than the source commit's v0.1.0, so that the lab (from its pull request #189),
+# pipelines and the control plane name the same tag; the connectors modules that pipelines
+# imports are identical in both tags.
 data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0", extras = ["manifest"] }
-data-platform-connectors = { git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.1.0", extras = ["s3", "postgresql"] }
+data-platform-connectors = { git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.2.0", extras = ["s3", "postgresql"] }
 DataExcept = "1.2.0"
 # Drivers the pipeline modules import themselves, each only in the modules of its extra
 # (tests/test_dependency_boundary.py). The lock holds DuckDB 2.0.1, as the lab's does.

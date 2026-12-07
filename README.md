@@ -14,8 +14,11 @@ one pull request per group of modules, each copied by [`tools/extract.py`](tools
 and what changed. Its design and the migration it belongs to are described in the
 [data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
 
-Status: scaffold. The package, its command line, the dependency boundary, CI and the extraction
-tool are in place; the modules arrive with the pull requests listed under [Modules](#modules).
+Status: version 0.1.0 holds registry ingestion and the foundations, the GDP resilience data path
+with its serving and deployment, ONS pay curation, refresh, monitoring and publication, the
+economic dashboard bundle and the documents (P6-1 to P6-5a, P6-8 and P6-D; see
+[CHANGELOG.md](CHANGELOG.md)). The other groups listed under [Modules](#modules) arrive with
+their pull requests.
 
 ## Import direction
 
@@ -39,7 +42,7 @@ project, bucket or host names.
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
 here. Bold rows group them by the pull request that moves them; a group with no rows below it
-has not arrived yet.
+has not arrived yet. Version 0.1.0 holds the groups P6-1 to P6-5a and P6-8.
 
 | Module | Contents |
 |---|---|
@@ -127,7 +130,7 @@ has not arrived yet.
 
 | Extra | Installs |
 |---|---|
-| (none) | `data-platform-core[manifest]` 0.2.0, `data-platform-connectors[s3,postgresql]` 0.1.0 and DataExcept 1.2.0, and with connectors' extras `boto3` and `psycopg[binary]` |
+| (none) | `data-platform-core[manifest]` 0.2.0, `data-platform-connectors[s3,postgresql]` 0.2.0 and DataExcept 1.2.0, and with connectors' extras `boto3` and `psycopg[binary]` |
 | `analytics` | `duckdb` >=2.0.1,<3.0 |
 | `serving` | `duckdb`, `fastapi` and `uvicorn` |
 | `postgresql` | `psycopg[binary]` 3.x |
@@ -191,10 +194,11 @@ The commands keep the names they have in the lab's `data-platform-lab` command l
 arrives with the pull request that moves its module (the comments in
 [`cli/main.py`](src/data_platform_pipelines/cli/main.py) list them). The dispatcher imports a
 command's module only when that command runs, so `--help` never loads a driver. An unknown
-command exits with status 2 and lists the commands there are:
+command exits with status 2 and lists the commands there are (18 in version 0.1.0, shortened
+here):
 
 ```text
-data-platform-pipelines: error: unknown command 'no-such-command'. Commands: none yet.
+data-platform-pipelines: error: unknown command 'no-such-command'. Commands: gdp-resilience-deploy, gdp-resilience-gold, ..., postgres-service, registry-ingest.
 ```
 
 ## Moving code from data-platform-lab
@@ -266,8 +270,10 @@ and a note under each page's title names those it has.
 Releases are annotated Git tags `vX.Y.Z` on `main`; there is no PyPI release
 ([ADR 0002](https://github.com/DiogoRibeiro7/data-platform-lab/blob/main/docs/architecture/adr/0002-package-distribution.md)).
 Depend on a tag, and your lockfile records the resolved commit. The package depends on
-`data-platform-core` and `data-platform-connectors` by Git tag as well, so installing it needs
-Git and access to GitHub. No version has been tagged yet.
+`data-platform-core` and `data-platform-connectors` by Git tag as well (`v0.2.0` of each in
+version 0.1.0), so installing it needs Git and access to GitHub, and a project that also depends
+on core or connectors must pin the same tags, since two tags of one package cannot be installed
+together.
 
 Poetry:
 
