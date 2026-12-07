@@ -51,6 +51,22 @@ pull requests never edit the same lines.
 
 ### P6-2 GDP data path
 
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`: `gdp_resilience.bronze`
+  (the lab's `ingestion.gdp_resilience_batch`), `gdp_resilience.decode`
+  (`curation.gdp_silver_decode`), `gdp_resilience.silver` and `gdp_resilience.silver_cli`
+  (`curation.gdp_silver*`), `gdp_resilience.gold` and `gdp_resilience.gold_cli`
+  (`curation.gdp_gold*`) with the four SQL models `sql/gdp_gold_*.sql`, and
+  `configs/gdp-resilience-sources.json`. Only imports and the SQL models' resource package
+  changed; the registry repository the batch accepts stays `DiogoRibeiro7/data`.
+- The `gdp-resilience-ingest`, `gdp-resilience-silver` and `gdp-resilience-gold` commands, with
+  the lab's names.
+- Tests: the lab's GDP batch, Silver and Gold tests, and `tests/test_lab_compatibility_gdp.py`,
+  which compares the source inventory, Bronze receipts and requests, decoded rows, Silver and Gold
+  receipts, Parquet bytes, the Gold vintage identity and SQL digests, refusals and command reports
+  with values frozen from the lab's own code.
+- DuckDB is paired with `gdp_resilience.silver` in the boundary test, and `tests/test_cli.py`
+  compares the help epilog with whitespace collapsed, since argparse now wraps it.
+
 ### P6-3 GDP serving and deploy
 
 ### P6-4 ONS refresh and monitoring
@@ -88,6 +104,17 @@ pull requests never edit the same lines.
 ### P6-7 Promotion
 
 ### P6-8 Economic dashboard
+
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`:
+  `economic_dashboard.bundle` (the lab's `serving.economic_dashboard`) and
+  `scripts/economic_dashboard_bundle.mjs`. Besides the imports, the dashboard repository that
+  the lab names in the code is now a parameter with no default: `source_repository` of
+  `inventory`, `publish` and `retrieve` and the required `--source-repository`, and the
+  script's second argument. Both refuse a repository that is not `owner/name`.
+- Tests: the lab's bundle test, with a fictional repository, and
+  `tests/test_lab_compatibility_dashboard.py`, which compares archive keys and objects,
+  read-backs, the script's bundles and manifests, and every refusal with values frozen from the
+  lab's own code, and checks the new parameter.
 
 ### P6-9 Research refresh
 

@@ -20,7 +20,10 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     # P6-1 Foundations
     "postgres-service": ("data_platform_pipelines.serving.postgres_service_cli", "main"),
     "registry-ingest": ("data_platform_pipelines.registry.cli", "main"),
-    # P6-2 GDP data path: gdp-resilience-ingest, gdp-resilience-silver, gdp-resilience-gold
+    # P6-2 GDP data path
+    "gdp-resilience-gold": ("data_platform_pipelines.gdp_resilience.gold_cli", "main"),
+    "gdp-resilience-ingest": ("data_platform_pipelines.gdp_resilience.bronze", "main"),
+    "gdp-resilience-silver": ("data_platform_pipelines.gdp_resilience.silver_cli", "main"),
     # P6-3 GDP serving and deploy: gdp-resilience-postgres, gdp-resilience-serve,
     #      gdp-resilience-deploy
     # P6-4 ONS refresh and monitoring

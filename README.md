@@ -53,6 +53,13 @@ has not arrived yet.
 | `data_platform_pipelines.serving.postgres_service_cli` | `postgres-service` |
 | `scripts/registry_ingest_inputs.py` | prepare a registry ingestion job's expected mirror inventory and verified raw cache from a clean registry checkout |
 | **P6-2 GDP data path** | GDP resilience bronze, silver and gold |
+| `data_platform_pipelines.gdp_resilience.bronze` | check the four GDP resilience registry snapshots against the independent pins of `configs/gdp-resilience-sources.json`, load them through the registry fetch and replay them from verified storage; `gdp-resilience-ingest` |
+| `data_platform_pipelines.gdp_resilience.decode` | decode the World Bank pages and Eurostat JSON-stat cubes into Silver rows that keep observed values, explicit nulls and absent cells apart |
+| `data_platform_pipelines.gdp_resilience.silver` | bind every Bronze receipt to the pinned handoffs, recheck the stored bytes and write six immutable typed Parquet tables with a receipt |
+| `data_platform_pipelines.gdp_resilience.silver_cli` | `gdp-resilience-silver` |
+| `data_platform_pipelines.gdp_resilience.gold` | derive the input vintage's identity from a Silver receipt, run the four SQL models (`gdp_resilience/sql/gdp_gold_*.sql`) and write the Gold tables with a receipt of every digest |
+| `data_platform_pipelines.gdp_resilience.gold_cli` | `gdp-resilience-gold` |
+| `configs/gdp-resilience-sources.json` | the reviewed source inventory: each snapshot's registry commit and every object's path, SHA-256 and size |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
 | `data_platform_pipelines.ons_pay.curation` | model one verified ONS pay snapshot, from its registry ingestion receipt, as audited, immutable Silver and Gold Parquet; the SQL is `ons_pay/sql/` |
@@ -77,6 +84,8 @@ has not arrived yet.
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
+| `data_platform_pipelines.economic_dashboard.bundle` | validate an economic snapshot bundle against its manifest's SHA-256 pin and the dashboard repository it must come from (`source_repository`, `--source-repository`: required, no default), publish it immutably under `economic-dashboard/v1/<pin>/` with the manifest last, and read it back |
+| `scripts/economic_dashboard_bundle.mjs` | build that bundle with Node.js from a clean checkout of the dashboard repository at a pinned commit, offline or as a verified child of a parent bundle; its second argument is the repository's `owner/name`, which the manifest records |
 | **P6-9 Research refresh** | the research refresh, once `data-platform-lakehouse` is tagged |
 | **P6-10 Composed CLI** | the provider commands |
 
@@ -110,6 +119,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `serving.postgres_service`, `serving.postgres_service_cli` (`--apply`, `--verify`) | `postgresql` |
 | `registry.cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-2 GDP data path** | |
+| `gdp_resilience.silver`, `gdp_resilience.gold`, `gdp_resilience.silver_cli` and `gdp_resilience.gold_cli` (`--apply`) | `analytics` |
+| `gdp_resilience.bronze`, `gdp_resilience.silver_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-3 GDP serving and deploy** | |
 | **P6-4 ONS refresh and monitoring** | |
 | `ons_pay.curation`, `ons_pay.curation_cli`; `ons_pay.refresh`, `ons_pay.refresh_cli` and `ons_pay.transform`, `ons_pay.transform_cli`, except previews (`--dry-run`) and load-only runs | `analytics` or `serving` (DuckDB) |
@@ -120,6 +131,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | **P6-6 ONS alerting** | |
 | **P6-7 Promotion** | |
 | **P6-8 Economic dashboard** | |
+| `economic_dashboard.bundle` (without `--local-archive`) | `s3`, through connectors' storage roles |
+| `scripts/economic_dashboard_bundle.mjs` | none: it needs Node.js and Git |
 | **P6-9 Research refresh** | |
 | **P6-10 Composed CLI** | |
 

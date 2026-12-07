@@ -182,6 +182,63 @@ jobs:
               assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-2 GDP data path
+          # The Gold SQL models ship in the wheel with the digests that Gold receipts record, the
+          # three commands refuse missing inputs from the console script, and Silver and Gold
+          # load DuckDB only when they run, from the analytics or serving extra.
+          import os
+
+          from data_platform_pipelines.gdp_resilience import gold, silver
+
+          models = {table: gold.digest(sql.encode()) for table, sql in gold._models().items()}
+          assert models == {
+              "country_economy_year":
+                  "fe0053605220ecc998c89f4e58635e29b9362d91bd58dc9430ab9bceaf078a4d",
+              "country_wealth_year":
+                  "6913d52541556f25d9de5929cdbccd964c86d3f46e7f69fc3c9ce36d436ed7a8",
+              "eurostat_sector_year":
+                  "b027f7e9b8dfaf79a9a1912abdc83fea50db35bb1b66f4c85a731588b858a5d9",
+              "eurostat_concentration_year":
+                  "18a640cefeef439f2bc7a82516a0f304b1e5215add62890c05f87d335399a495",
+          }, models
+          environment = {
+              k: v for k, v in os.environ.items() if not k.startswith(("DPL_", "AWS_"))
+          }
+          missing = ["--sources", "missing.json", "--handoff-dir", "missing"]
+          for arguments, code, expected in (
+              (["gdp-resilience-ingest", "--help"], 0, "--handoff-dir"),
+              (["gdp-resilience-ingest", *missing], 2, '"invalid_batch"'),
+              (
+                  ["gdp-resilience-silver", *missing, "--bronze-summary", "missing.json",
+                   "--receipt-dir", "missing"],
+                  2,
+                  '"invalid_silver_inputs"',
+              ),
+              (
+                  ["gdp-resilience-gold", *missing, "--silver-receipt", "missing.json"],
+                  2,
+                  '"invalid_gold_inputs"',
+              ),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
+          if extra in ("analytics", "serving"):
+              connection = silver._connect()
+              assert connection.execute("SELECT 1").fetchone() == (1,)
+              connection.close()
+          else:
+              try:
+                  silver._connect()
+              except ModuleNotFoundError as error:
+                  assert error.name == "duckdb", error
+              else:
+                  raise AssertionError("DuckDB loaded without the analytics extra")
 
           # P6-3 GDP serving and deploy
 
@@ -239,6 +296,25 @@ jobs:
           # P6-7 Promotion
 
           # P6-8 Economic dashboard
+          # The dashboard repository is a required, keyword-only parameter with no default, and
+          # the command line refuses to run without it.
+          import inspect
+
+          from data_platform_pipelines.economic_dashboard import bundle
+
+          for function in (bundle.inventory, bundle.publish, bundle.retrieve):
+              parameter = inspect.signature(function).parameters["source_repository"]
+              assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, function
+              assert parameter.default is inspect.Parameter.empty, function
+          module = "data_platform_pipelines.economic_dashboard.bundle"
+          result = subprocess.run(
+              [sys.executable, "-m", module, "publish", "--bundle", "bundle", "--pin", "0" * 64],
+              capture_output=True,
+              text=True,
+              check=False,
+          )
+          assert result.returncode == 2, result
+          assert "--source-repository" in result.stderr, result.stderr
 
           # P6-9 Research refresh
 
