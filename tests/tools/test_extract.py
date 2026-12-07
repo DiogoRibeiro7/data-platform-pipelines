@@ -512,8 +512,12 @@ def test_the_pipelines_module_map_follows_the_plan() -> None:
         target.startswith(("data_platform_core.", "data_platform_connectors."))
         for target in real.aliases.values()
     )
-    assert real.equivalents == {"data_platform_lab.cli.main": "data_platform_pipelines.cli.main"}
-    assert len(real.moves) == 65 and len(real.files) == 17
+    equivalents = dict(real.equivalents)
+    assert equivalents.pop("data_platform_lab.cli.main") == "data_platform_pipelines.cli.main"
+    # P6-9 imports the research archive and generic curation from data-platform-lakehouse.
+    assert len(equivalents) == 8
+    assert all(target.startswith("data_platform_lakehouse.") for target in equivalents.values())
+    assert len(real.moves) == 68 and len(real.files) == 17
     assert all(target.startswith("data_platform_pipelines.") for target in real.moves.values())
     assert set(real.move_groups.values()) == {
         "P6-1",
@@ -527,12 +531,18 @@ def test_the_pipelines_module_map_follows_the_plan() -> None:
         "P6-8",
         "P6-9",
     }
+    # Of the research package and generic curation, which went to the lakehouse, only the model
+    # definitions and archive adapters, domain code, move here.
     lakehouse = ("data_platform_lab.research.", "data_platform_lab.curation.generic")
-    assert not [name for name in real.moves if name.startswith(lakehouse)]
+    assert {name for name in real.moves if name.startswith(lakehouse)} == {
+        "data_platform_lab.research.definitions",
+        "data_platform_lab.research.adapters",
+        "data_platform_lab.research.adapters_cli",
+    }
     packages = {target.rpartition(".")[0] for target in real.moves.values()}
     missing = {
         package
         for package in packages
         if not (REPOSITORY / "src" / package.replace(".", "/") / "__init__.py").is_file()
     }
-    assert missing == {"data_platform_pipelines.research_refresh"}, "P6-9 creates its package"
+    assert missing == set()

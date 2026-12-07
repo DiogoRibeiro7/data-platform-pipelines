@@ -14,6 +14,8 @@ on:
       - "tests/test_gdp_postgres*.py"
       - "tests/test_gdp_reader.py"
       - "tests/test_gdp_deploy*.py"
+      - "src/data_platform_pipelines/archive/**"
+      - "tests/test_research_catalog.py"
       - "examples/gdp_reader.py"
       - "pyproject.toml"
       - "poetry.lock"
@@ -32,6 +34,8 @@ on:
       - "tests/test_gdp_postgres*.py"
       - "tests/test_gdp_reader.py"
       - "tests/test_gdp_deploy*.py"
+      - "src/data_platform_pipelines/archive/**"
+      - "tests/test_research_catalog.py"
       - "examples/gdp_reader.py"
       - "pyproject.toml"
       - "poetry.lock"
@@ -405,13 +409,28 @@ jobs:
           PY
           poetry run pytest -q tests/test_gdp_postgres.py tests/test_gdp_reader.py tests/test_gdp_postgres_live.py
 
-      - name: Check the deployment plan, receipts and commands offline
+      - name: Exercise complete deployment in a fresh disposable database
         shell: bash
+        env:
+          DPL_GDP_DEPLOY_TEST: "1"
+          DPL_GDP_DEPLOY_ADMIN_DSN: postgresql://gdp_ci_admin:gdp_ci_only@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_WRITER_DSN: postgresql://gdp_ci_writer:gdp_ci_only@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_READER_DSN: postgresql://gdp_ci_reader:gdp_ci_only@127.0.0.1:5432/dpl_gdp_deploy_ci
+          DPL_GDP_DEPLOY_HANDOFFS: ${{ runner.temp }}/gdp-resilience-evidence/handoffs
+          DPL_GDP_DEPLOY_OBJECT_ROOT: ${{ runner.temp }}/gdp-resilience-store
+          DPL_GDP_DEPLOY_TEST_EVIDENCE: ${{ runner.temp }}/gdp-resilience-evidence/deployment-validation.json
         run: |
           set -euo pipefail
-          # The lab's step also ran tests/test_gdp_deploy_live.py and tests/test_research_catalog.py
-          # in a second disposable database; they import the research catalogue and move with it.
-          poetry run pytest -q tests/test_gdp_deploy.py
+          poetry run python - <<'PY'
+          import psycopg
+          # A new database in the existing ephemeral service container only.
+          with psycopg.connect(
+              "postgresql://gdp_ci_admin:gdp_ci_only@127.0.0.1:5432/dpl_gdp_ci",
+              autocommit=True,
+          ) as conn:
+              conn.execute("CREATE DATABASE dpl_gdp_deploy_ci")
+          PY
+          poetry run pytest -q tests/test_gdp_deploy.py tests/test_gdp_deploy_live.py tests/test_research_catalog.py
 
       - name: Upload Gold Parquet tables
         uses: actions/upload-artifact@v4

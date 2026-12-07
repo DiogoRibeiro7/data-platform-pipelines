@@ -4,7 +4,9 @@ Pipeline definitions for the data platform: canonical registry handoffs, the GDP
 path from bronze to PostgreSQL serving, ONS pay curation, refresh, monitoring, publication,
 releases and alerting, promotion to production databases, and the economic dashboard bundle.
 They are built on [`data-platform-core`](https://github.com/DiogoRibeiro7/data-platform-core)
-and [`data-platform-connectors`](https://github.com/DiogoRibeiro7/data-platform-connectors).
+and [`data-platform-connectors`](https://github.com/DiogoRibeiro7/data-platform-connectors), and
+the research refresh and archive adapters on
+[`data-platform-lakehouse`](https://github.com/DiogoRibeiro7/data-platform-lakehouse).
 Scheduling, credentials and production configuration live elsewhere.
 
 The code is being extracted from
@@ -26,11 +28,13 @@ their pull requests.
 |---|---|
 | `data-platform-core` | the Python standard library only |
 | `data-platform-connectors` | core and DataExcept; each driver only in its own modules, as an optional extra |
-| `data-platform-pipelines` (this) | core, connectors and DataExcept; each driver only in the modules that need it, as an extra of this package |
+| `data-platform-pipelines` (this) | core, connectors, lakehouse (since P6-9) and DataExcept; each driver only in the modules that need it, as an extra of this package |
 
 Pipelines never import the lab (`data_platform_lab`), the private control plane
 (`data_platform_ops`) or the access SDK (`data_platform_access`). `data-platform-lakehouse`
-joins the allowed packages with the pull request that first needs it (P6-9). Package `__init__` modules hold a docstring only, so importing a
+joined the allowed packages with P6-9, the first pull request that needs it; its tag requires
+the same core and connectors tags as this package (`tests/test_package.py` checks that the
+pins agree). Package `__init__` modules hold a docstring only, so importing a
 package never loads a driver, and every import is absolute, so that the lab's compatibility
 shims can alias the modules here.
 [`tests/test_dependency_boundary.py`](tests/test_dependency_boundary.py) parses every module and
@@ -114,7 +118,14 @@ has not arrived yet. Version 0.1.0 holds the groups P6-1 to P6-5a and P6-8.
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
 | `data_platform_pipelines.economic_dashboard.bundle` | validate an economic snapshot bundle against its manifest's SHA-256 pin and the dashboard repository it must come from (`source_repository`, `--source-repository`: required, no default), publish it immutably under `economic-dashboard/v1/<pin>/` with the manifest last, and read it back |
 | `scripts/economic_dashboard_bundle.mjs` | build that bundle with Node.js from a clean checkout of the dashboard repository at a pinned commit, offline or as a verified child of a parent bundle; its second argument is the repository's `owner/name`, which the manifest records |
-| **P6-9 Research refresh** | the research refresh, once `data-platform-lakehouse` is tagged |
+| **P6-9 Research refresh** | the central research refresh, and the GDP and ONS models in the lakehouse's research archive |
+| `data_platform_pipelines.research_refresh.refresh` | read a reviewed refresh job, identified by the SHA-256 of its bytes, that pins a registry inventory, catalogue and generic Silver recipe; curate the pinned raw files with the lakehouse's generic curation, publish them to the research archive, read everything back and only then accept the catalogue identity under the job's key; a replay verifies the archive instead of curating again |
+| `data_platform_pipelines.research_refresh.cli` | `research-refresh`: `plan` (no storage), `apply` and `verify`, with archive and raw-mirror credentials kept apart |
+| `data_platform_pipelines.archive.definitions` | the GDP and ONS model definitions and column units, which are the lakehouse's frozen v1 objects (`data_platform_lakehouse.archive.models_v1`), and `describe_models` |
+| `data_platform_pipelines.archive.adapters` | adapt a prepared GDP deployment or a curated ONS vintage into an archive manifest, rechecking each Parquet file's checksum, schema, grain, values and coverage |
+| `data_platform_pipelines.archive.adapters_cli` | the `models`, `archive-gdp` and `archive-ons` operations, registered into the lakehouse's research-data command |
+| `data_platform_pipelines.archive.cli` | `research-data`: the lakehouse's research-data command with those three operations; the lab's `resolve`, for article contracts, is not here |
+| `configs/research-ingest/*.recipe.json` | reviewed generic Silver recipes, which registry ingestion jobs name by their path in this repository |
 | **P6-10 Composed CLI** | the provider commands |
 
 ## Extras
@@ -172,6 +183,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `economic_dashboard.bundle` (without `--local-archive`) | `s3`, through connectors' storage roles |
 | `scripts/economic_dashboard_bundle.mjs` | none: it needs Node.js and Git |
 | **P6-9 Research refresh** | |
+| `research_refresh.refresh` (`refresh`), `research_refresh.cli` (`apply`), `archive.adapters`, and `research-data` (`archive-gdp`, `archive-ons`) | `analytics` or `serving` (DuckDB) |
+| `research_refresh.cli` (`--archive-backend r2`, `--raw-backend r2`), `research-data` (`--backend r2`) | `s3`, through connectors' storage roles |
 | **P6-10 Composed CLI** | |
 
 ## Command line
@@ -201,7 +214,7 @@ what changed. [`tools/module_map.toml`](tools/module_map.toml) says where everyt
   generated from the lab by `extract.py aliases --write`;
 - `[moves.<PR>]`: lab module -> module here, one group per pull request;
 - `[equivalents]`: lab modules that a module here replaces without being a copy (the lab's
-  command line);
+  command line), and from P6-9 the lab modules that moved to `data-platform-lakehouse`;
 - `[files.<PR>]`: scripts and configuration files -> their path here;
 - `[test_support.<PR>]`: lab test modules whose helpers moved to `tests/support/`.
 
