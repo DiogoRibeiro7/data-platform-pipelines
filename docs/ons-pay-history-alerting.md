@@ -50,7 +50,7 @@ It also includes the **effective policy** and its canonical SHA-256 fingerprint.
 ## Versioned policy-as-code
 
 Commit a policy file alongside the application to review alert thresholds as
-code. A [strict, versioned example](https://github.com/DiogoRibeiro7/data-platform-lab/blob/41d96ffee3c3b6e59334e2a74820c529ff53e0eb/configs/ons-pay-alert-policy.example.json)
+code. A [strict, versioned example](../configs/ons-pay-alert-policy.example.json)
 is provided:
 
 ```json

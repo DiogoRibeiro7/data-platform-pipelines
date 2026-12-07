@@ -478,6 +478,50 @@ jobs:
               assert "install the serving extra first" in result.stderr, result.stderr
 
           # P6-6 ONS alerting
+          # The release command runs from the console script without a release, a service or a
+          # setting: before any release exists it validates an alert policy and a comparison
+          # gate, reports no active release and an empty history, and it refuses a textfile
+          # without Prometheus output, an unknown policy field and an assessment of no release.
+          import tempfile
+
+          with tempfile.TemporaryDirectory() as directory:
+              configs = pathlib.Path(directory)
+              policy = configs / "policy.json"
+              policy.write_text('{"schema_version": 1, "name": "wheel-check"}', encoding="utf-8")
+              gate = configs / "gate.json"
+              gate.write_text(
+                  '{"schema_version": 1, "name": "wheel-check", "max_alert_added": 0}',
+                  encoding="utf-8",
+              )
+              unknown = configs / "unknown.json"
+              unknown.write_text(
+                  '{"schema_version": 1, "name": "wheel-check", "max_missing_rate": 1}',
+                  encoding="utf-8",
+              )
+              release = ["ons-pay-release", "--data-root", str(configs / "missing")]
+              for arguments, code, expected in (
+                  (["ons-pay-release", "--help"], 0, "validate-alert-comparison-gate"),
+                  ([*release, "validate-alert-policy", "--policy-file", str(policy)], 0,
+                   '"policy_sha256"'),
+                  ([*release, "validate-alert-comparison-gate", "--gate-file", str(gate)], 0,
+                   '"gate_sha256"'),
+                  ([*release, "status"], 0, '"active": null'),
+                  ([*release, "trends"], 0, '"total_records": 0'),
+                  ([*release, "alerts", "--policy-file", str(unknown)], 2,
+                   "unknown alert policy fields: max_missing_rate"),
+                  ([*release, "assess", "--textfile", "health.prom"], 2,
+                   "--textfile requires --format prometheus"),
+                  ([*release, "assess"], 2, "no active release"),
+              ):
+                  result = subprocess.run(
+                      [str(script), *arguments],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                      env=environment,
+                  )
+                  assert result.returncode == code, (arguments, result)
+                  assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-7 Promotion
 

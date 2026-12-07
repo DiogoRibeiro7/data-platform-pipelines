@@ -107,6 +107,15 @@ has not arrived yet.
 | `data_platform_pipelines.ons_pay.compare_cli` | `ons-pay-compare` |
 | `data_platform_pipelines.ons_pay.release_store` | content-addressed, operator-controlled release events and the active pointer they lead to (P6-6 brings the `ons-pay-release` command) |
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
+| `data_platform_pipelines.ons_pay.monitoring.release_health` | read-only health of the active release: the release chain, the monitor checks of its pinned vintage and conservative rollback advice, as JSON or Prometheus metrics |
+| `data_platform_pipelines.ons_pay.monitoring.release_history` | opt-in, append-only history of those assessments as canonical, content-addressed records, verified against the release chain, and the trends read back from it |
+| `data_platform_pipelines.ons_pay.monitoring.alert_policy` | versioned, immutable alert policies, with explicit overrides, fingerprinted by the SHA-256 of the effective policy |
+| `data_platform_pipelines.ons_pay.monitoring.history_alerts` | read-only alert policies over the verified history; unavailable evidence never passes |
+| `data_platform_pipelines.ons_pay.monitoring.history_replay` | replay of a policy at each archived assessment, from the verified prefix up to it only |
+| `data_platform_pipelines.ons_pay.monitoring.alert_comparison` | paired comparison of two policies on one verified history |
+| `data_platform_pipelines.ons_pay.monitoring.alert_comparison_gate` | versioned review budgets for such a comparison, and their evaluation |
+| `data_platform_pipelines.ons_pay.release_cli` | `ons-pay-release`: `status`, `activate` and `rollback` (previews unless `--apply`), `assess` (`--record` archives it), `trends`, `alerts`, `replay-alerts`, `compare-alert-policies`, `validate-alert-policy` and `validate-alert-comparison-gate` |
+| `configs/ons-pay-alert-policy.example.json`, `configs/ons-pay-alert-policy.candidate.example.json`, `configs/ons-pay-alert-comparison-gate.example.json` | the example policies and comparison gate that the pages in `docs/` use |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
 | `data_platform_pipelines.economic_dashboard.bundle` | validate an economic snapshot bundle against its manifest's SHA-256 pin and the dashboard repository it must come from (`source_repository`, `--source-repository`: required, no default), publish it immutably under `economic-dashboard/v1/<pin>/` with the manifest last, and read it back |
@@ -164,6 +173,7 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `ons_pay.compare`, `ons_pay.compare_cli`; `ons_pay.release_store` (status, activation and rollback check the curated tables, and promotion compares) | `analytics` or `serving` (DuckDB) |
 | `ons_pay.postgres_catalog`, `ons_pay.api` and `ons_pay.serving_cli` with the PostgreSQL backend | `postgresql` |
 | **P6-6 ONS alerting** | |
+| `ons_pay.monitoring.release_health` (assessments), `ons_pay.release_cli` (`assess`, and `status`, `activate` and `rollback` as for the release store; the history reads and the validations need no extra) | `analytics` or `serving` (DuckDB) |
 | **P6-7 Promotion** | |
 | **P6-8 Economic dashboard** | |
 | `economic_dashboard.bundle` (without `--local-archive`) | `s3`, through connectors' storage roles |
