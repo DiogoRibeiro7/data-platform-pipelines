@@ -35,6 +35,20 @@ pull requests never edit the same lines.
 
 ### P6-1 Foundations
 
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`: `registry.handoff`,
+  `registry.fetch` and `registry.cli` (the lab's `ingestion.registry_*`),
+  `orchestration.run_guard` (`orchestration.local_run_guard`), `serving.postgres_service` with
+  its migration `sql/0001_curated_dataset_service.sql`, `serving.postgres_service_cli` and
+  `scripts/registry_ingest_inputs.py`. Only imports and the migrations' resource package
+  changed, and one docstring now names the publisher's future module here.
+- The `registry-ingest` and `postgres-service` commands, with the lab's names.
+- Tests: the lab's registry handoff, ingest-input and run-guard tests, a dataset-service smoke
+  test, and `tests/test_lab_compatibility_registry.py`, which compares receipts, requests,
+  migration digests and statements, guard files and ingest inputs with values frozen from the
+  lab's own code.
+- The boundary test's example refusals are checked against no pairs, since this and later pull
+  requests pair those modules with their drivers.
+
 ### P6-2 GDP data path
 
 ### P6-3 GDP serving and deploy

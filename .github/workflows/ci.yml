@@ -153,6 +153,31 @@ jobs:
           assert "unknown command 'no-such-command'" in result.stderr, result.stderr
 
           # P6-1 Foundations
+          # The migration SQL ships in the wheel with the bytes of the ledger row that databases
+          # hold, and both commands run from the console script without a service or a setting.
+          import os
+
+          from data_platform_pipelines.serving import postgres_service
+
+          (migration,) = postgres_service.migrations()
+          ledger = "b213ecc11c071baaae68a97b4f8da4b2deacfb047af20dcf25364e31f1ae1889"
+          assert migration.sha256 == ledger, migration.sha256
+          environment = {k: v for k, v in os.environ.items() if not k.startswith("DPL_")}
+          for arguments, code, expected in (
+              (["postgres-service"], 0, '"operation": "preview"'),
+              (["postgres-service", "--verify"], 2, "Set DPL_POSTGRES_SERVICE_DSN"),
+              (["registry-ingest", "--help"], 0, "--registry-root"),
+              (["registry-ingest", "--manifest", "handoff.json"], 2, '"invalid_arguments"'),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-2 GDP data path
 

@@ -17,7 +17,9 @@ CommandHandler = Callable[[list[str] | None], None]
 # requests never edit the same lines. Every module named here is a module of this package
 # (tests/test_cli.py); the dependency boundary test allows the dynamic import below for that.
 _COMMANDS: dict[str, tuple[str, str]] = {
-    # P6-1 Foundations: registry-ingest, postgres-service
+    # P6-1 Foundations
+    "postgres-service": ("data_platform_pipelines.serving.postgres_service_cli", "main"),
+    "registry-ingest": ("data_platform_pipelines.registry.cli", "main"),
     # P6-2 GDP data path: gdp-resilience-ingest, gdp-resilience-silver, gdp-resilience-gold
     # P6-3 GDP serving and deploy: gdp-resilience-postgres, gdp-resilience-serve,
     #      gdp-resilience-deploy
