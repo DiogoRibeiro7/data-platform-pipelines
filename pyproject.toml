@@ -147,3 +147,18 @@ disable_error_code = [
     "var-annotated",
 ]
 warn_unused_ignores = false
+
+# P6-5b ONS serving and releases: the copied test files whose bodies raise errors under
+# --strict (receipts read as `object`, policy limits passed as `**dict[str, int | float]`), for
+# the same reason as above; every other check still applies.
+[[tool.mypy.overrides]]
+module = [
+    "test_ons_pay_release",
+    "test_ons_pay_serving",
+]
+disable_error_code = [
+    "arg-type",
+    "attr-defined",
+    "dict-item",
+    "index",
+]

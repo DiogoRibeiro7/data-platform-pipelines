@@ -37,6 +37,8 @@ DRIVER_DISTRIBUTIONS = {
     "bson": "pymongo",
     "boto3": "boto3",
     "botocore": "boto3",
+    # pydantic comes with FastAPI (the serving extra), which builds its models on it.
+    "pydantic": "fastapi",
 }
 """Each driver's top-level import name -> the distribution an extra of this package installs."""
 OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
@@ -65,6 +67,11 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     ("psycopg", f"{PACKAGE}.ons_pay.publish_cli"),
     ("pymongo", f"{PACKAGE}.ons_pay.publish_cli"),
     # P6-5b ONS serving and releases
+    ("duckdb", f"{PACKAGE}.ons_pay.compare"),
+    ("fastapi", f"{PACKAGE}.ons_pay.api"),
+    ("psycopg", f"{PACKAGE}.ons_pay.postgres_catalog"),
+    ("pydantic", f"{PACKAGE}.ons_pay.api"),
+    ("uvicorn", f"{PACKAGE}.ons_pay.serving_cli"),
     # P6-6 ONS alerting
     # P6-7 Promotion
     # P6-8 Economic dashboard

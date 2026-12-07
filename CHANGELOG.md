@@ -10,6 +10,25 @@ pull requests never edit the same lines.
 
 ### P6-5b ONS serving and releases
 
+- From `data-platform-lab` at `41d96ff`, as P6-4 and P6-5a (nothing here differs from
+  `3c77d31`), copied by `tools/extract.py`: `ons_pay.postgres_catalog`, `ons_pay.api`,
+  `ons_pay.serving_cli` (the lab's `serving.cli`), `ons_pay.compare` and `ons_pay.compare_cli`
+  (`serving.ons_pay_compare*`) and `ons_pay.release_store`. Only imports changed, except that
+  psycopg, DuckDB, FastAPI and pydantic are imported where they are used, so that every module
+  imports without extras: the API module defines its query types, models and response helper in
+  `create_app`, unchanged. Without DuckDB, `ons-pay-compare` now fails when the comparison
+  starts instead of naming the serving extra, as `ons-pay-publish-plan` does.
+- The `ons-pay-serve` and `ons-pay-compare` commands, with the lab's names.
+- Tests: the lab's serving, PostgreSQL serving, comparison and release tests (the release tests
+  need POSIX file locks, and its two command tests wait for P6-6's `ons-pay-release`), the
+  evidence test of the release pointer that P6-5a left, and
+  `tests/test_lab_compatibility_ons_serving.py`, which compares the PostgreSQL catalogue's
+  statements and results, the API's routes, status codes, bodies and OpenAPI document, comparison
+  reports, release events, pointers and refusals, and both commands' JSON and refusals with
+  values frozen from the lab's own code.
+- CI: the wheel check of the two commands, of the serving app and of the API module's lazy
+  FastAPI and pydantic imports.
+
 ### P6-6 ONS alerting
 
 ### P6-7 Promotion

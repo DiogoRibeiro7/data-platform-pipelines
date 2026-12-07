@@ -103,6 +103,12 @@ has not arrived yet. Version 0.1.0 holds the groups P6-1 to P6-5a and P6-8.
 | `data_platform_pipelines.ons_pay.monitoring.publication_status_cli` | `ons-pay-publication-status` |
 | `infra/postgres-datasets-test/compose.yaml`, `sql/platform/001_pipeline_runs.sql` | the disposable PostgreSQL instance that the dataset service's live test starts, owns and restarts, and the run-metadata table that test creates there |
 | **P6-5b ONS serving and releases** | ONS pay PostgreSQL catalogue, API, comparison and release store |
+| `data_platform_pipelines.ons_pay.postgres_catalog` | serve only accepted publications from PostgreSQL: each vintage's rows are matched to accepted evidence in the local archive and read in bounded, read-only snapshots by a least-privilege reader |
+| `data_platform_pipelines.ons_pay.api` | `create_app`: the read-only HTTP API over pinned vintages, from Parquet or from accepted PostgreSQL publications, and the manually activated release |
+| `data_platform_pipelines.ons_pay.serving_cli` | `ons-pay-serve`: serve the API, on loopback unless told otherwise, and with PostgreSQL only through a dedicated reader setting |
+| `data_platform_pipelines.ons_pay.compare` | compare two pinned Silver vintages, null-safe, and check the release gates' limits |
+| `data_platform_pipelines.ons_pay.compare_cli` | `ons-pay-compare` |
+| `data_platform_pipelines.ons_pay.release_store` | content-addressed, operator-controlled release events and the active pointer they lead to (P6-6 brings the `ons-pay-release` command) |
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
@@ -157,6 +163,9 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `ons_pay.publish_cli` (`--apply`, `--verify` with `--sink postgresql`) | `postgresql` |
 | `ons_pay.publish_cli` (`--apply`, `--verify` with `--sink mongodb`) | `mongodb` |
 | **P6-5b ONS serving and releases** | |
+| `ons_pay.api` (building the app), `ons_pay.serving_cli` (serving) | `serving` (FastAPI, pydantic, uvicorn and DuckDB) |
+| `ons_pay.compare`, `ons_pay.compare_cli`; `ons_pay.release_store` (status, activation and rollback check the curated tables, and promotion compares) | `analytics` or `serving` (DuckDB) |
+| `ons_pay.postgres_catalog`, `ons_pay.api` and `ons_pay.serving_cli` with the PostgreSQL backend | `postgresql` |
 | **P6-6 ONS alerting** | |
 | **P6-7 Promotion** | |
 | **P6-8 Economic dashboard** | |
