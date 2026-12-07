@@ -224,6 +224,24 @@ lab's name left in a docstring or string, a module imported that has not moved y
 to paste into PROVENANCE.md. Run `diff` again after Ruff has sorted the imports: the verdict
 still holds. Each extraction pull request's description includes that diff.
 
+## Documentation
+
+The pipeline documents in [`docs/`](docs) are copied from `data-platform-lab` at `41d96ff`, with
+deployment identifiers neutralised and links to the lab pinned to that commit;
+[PROVENANCE.md](PROVENANCE.md#p6-d-docs) lists each one and what changed. Their command lines are
+the lab's (`data-platform-lab <command>`); `data-platform-pipelines` has the same command names,
+and a note under each page's title names those it has.
+
+| Group | Documents |
+|---|---|
+| Registry ingestion | [canonical registry ingestion](docs/registry-handoff-ingestion.md), [registry ingestion to R2](docs/registry-ingestion.md), [raw registry files from R2](docs/raw-registry-mirror.md), [registry and mirror reconciliation](docs/raw-mirror-inventory.md) |
+| GDP resilience | [Bronze ingestion](docs/gdp-resilience-ingestion.md), [Silver](docs/gdp-resilience-silver.md), [Gold](docs/gdp-resilience-gold.md), [PostgreSQL publication](docs/gdp-resilience-postgres.md), [research reader](docs/gdp-resilience-reader.md), [deployment](docs/gdp-resilience-deployment.md) |
+| ONS pay: data path | [curated tables](docs/ons-pay-analytics.md), [refresh and backfill](docs/ons-pay-refresh.md), [saved refresh jobs](docs/ons-pay-refresh-jobs.md), [job status](docs/ons-pay-job-status.md), [S3 raw storage](docs/ons-pay-s3-storage.md), [load verification](docs/ons-pay-load-verification.md), [offline transform](docs/ons-pay-offline-transform.md) |
+| ONS pay: publication and serving | [portable publishing](docs/ons-pay-portable-publishing.md), [PostgreSQL workflow](docs/ons-pay-postgres-workflow.md), [PostgreSQL research clients](docs/ons-pay-postgres-research.md), [persistent PostgreSQL datasets](docs/persistent-postgres-datasets.md), [serving API](docs/ons-pay-serving.md), [local demo](docs/ons-pay-publishing-demo.md), [release readiness](docs/ons-pay-publishing-readiness.md), [release notes](docs/ons-pay-publishing-release-notes.md) |
+| ONS pay: releases, monitoring and alerting | [release lifecycle](docs/ons-pay-release-lifecycle.md), [release comparison](docs/ons-pay-release-comparison.md), [release health](docs/ons-pay-release-health.md), [release-health history](docs/ons-pay-release-health-history.md), [monitoring](docs/ons-pay-monitoring.md), [Prometheus and Grafana](docs/ons-pay-alerting.md), [history-based alerts](docs/ons-pay-history-alerting.md), [policy replay](docs/ons-pay-history-replay.md), [policy comparison](docs/ons-pay-alert-policy-comparison.md), [policy gates](docs/ons-pay-alert-comparison-gates.md), and the examples in [`docs/examples/`](docs/examples) |
+| Economic dashboard | [integration](docs/economic-dashboard-handoff.md), [central refresh pilot](docs/economic-dashboard-refresh.md) |
+| Research proposals | [`docs/proposals/`](docs/proposals): the design notes of the registry-ingestion recipes, one per dataset (31) |
+
 ## Installation
 
 Releases are annotated Git tags `vX.Y.Z` on `main`; there is no PyPI release

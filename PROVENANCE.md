@@ -260,5 +260,111 @@ section, "the source commit" is `41d96ff`, and line numbers are that commit's. T
 
 ## P6-D Docs
 
+These documents were copied from the lab at
+[`41d96ff`](https://github.com/DiogoRibeiro7/data-platform-lab/tree/41d96ffee3c3b6e59334e2a74820c529ff53e0eb)
+(`41d96ffee3c3b6e59334e2a74820c529ff53e0eb`), the commit P6-4 and P6-5a copied, not at the
+source commit above; in this section, "the source commit" is `41d96ff`. They are the pages that
+describe the pipelines moving here:
+ONS pay, GDP resilience, registry ingestion, the economic dashboard and the PostgreSQL dataset
+service, the research proposals that the registry-ingestion recipes implement (in
+`docs/proposals/`), and the ONS pay examples. `tools/extract.py` copies code, so a script made
+these copies. For a page, **copied** means the lab's page with these changes and no others:
+
+- a first line, `> Copied from data-platform-lab at 41d96ff (docs/<name>.md).`, that names its
+  path in the lab;
+- on the 17 pages that run a command that this package's dispatcher has, a one-line note under
+  the title that names those commands. The command lines stay the lab's (`data-platform-lab
+  <command>`, `poetry run data-platform-lab <command>`): `data-platform-pipelines` installs the
+  same command names;
+- links: a link to a page copied here stays relative (25 links between the proposals and the
+  other pages now go through `proposals/` or `../`); a link to a lab file that is here points to
+  it (`configs/gdp-resilience-sources.json`, and `ons_pay_quality.sql` now in
+  `src/data_platform_pipelines/ons_pay/sql/`); every other link to a lab page or file (30) is
+  pinned to the lab at `41d96ff`. Among those are files that later pull requests move here: the
+  GDP and ONS reader scripts (P6-3) and the two ONS alert configuration examples in `configs/`
+  (P6-6);
+- the neutralisations its row lists: bucket names become `example-bucket` and
+  `example-mirror-bucket`; GitHub Actions run and artifact links are removed, and run numbers
+  with them, with a note that the evidence is kept in the operator's private cutover ledger; a
+  SHA-256 that identifies a real file or artifact and that no committed lab test fixture or
+  configuration at `41d96ff` contains becomes `<sha256>`.
+
+Methodology, numbers and prose are otherwise the lab's, including code spans that name lab paths
+and modules. The three files in `docs/examples/` are the lab's bytes; `[files.P6-6]` of
+[`tools/module_map.toml`](tools/module_map.toml) lists them too, and `extract.py files` accepts a
+target whose content is identical. The lab keeps its pages until its cleanup phase.
+
 | File here | Original path at the source commit | Treatment |
 |---|---|---|
+| `docs/ons-pay-alert-comparison-gates.md` | `docs/ons-pay-alert-comparison-gates.md` | copied |
+| `docs/ons-pay-alert-policy-comparison.md` | `docs/ons-pay-alert-policy-comparison.md` | copied |
+| `docs/ons-pay-alerting.md` | `docs/ons-pay-alerting.md` | copied |
+| `docs/ons-pay-analytics.md` | `docs/ons-pay-analytics.md` | copied |
+| `docs/ons-pay-history-alerting.md` | `docs/ons-pay-history-alerting.md` | copied |
+| `docs/ons-pay-history-replay.md` | `docs/ons-pay-history-replay.md` | copied |
+| `docs/ons-pay-job-status.md` | `docs/ons-pay-job-status.md` | copied |
+| `docs/ons-pay-load-verification.md` | `docs/ons-pay-load-verification.md` | copied |
+| `docs/ons-pay-monitoring.md` | `docs/ons-pay-monitoring.md` | copied |
+| `docs/ons-pay-offline-transform.md` | `docs/ons-pay-offline-transform.md` | copied |
+| `docs/ons-pay-portable-publishing.md` | `docs/ons-pay-portable-publishing.md` | copied |
+| `docs/ons-pay-postgres-research.md` | `docs/ons-pay-postgres-research.md` | copied; the ONS source file's SHA-256 (twice) replaced with `<sha256>`; the reader script's link and its two relative command paths point to `examples/ons_pay_reader.py`, where P6-3 moved it |
+| `docs/ons-pay-postgres-workflow.md` | `docs/ons-pay-postgres-workflow.md` | copied; five SHA-256 values replaced with `<sha256>`: the ONS source file's, and the source-plan and observed sink fingerprints of the two Gold tables |
+| `docs/ons-pay-publishing-demo.md` | `docs/ons-pay-publishing-demo.md` | copied |
+| `docs/ons-pay-publishing-readiness.md` | `docs/ons-pay-publishing-readiness.md` | copied; nine GitHub Actions run and artifact links removed (link texts kept), with a note that their run evidence is kept in the operator's private cutover ledger |
+| `docs/ons-pay-publishing-release-notes.md` | `docs/ons-pay-publishing-release-notes.md` | copied |
+| `docs/ons-pay-refresh-jobs.md` | `docs/ons-pay-refresh-jobs.md` | copied |
+| `docs/ons-pay-refresh.md` | `docs/ons-pay-refresh.md` | copied |
+| `docs/ons-pay-release-comparison.md` | `docs/ons-pay-release-comparison.md` | copied |
+| `docs/ons-pay-release-health-history.md` | `docs/ons-pay-release-health-history.md` | copied |
+| `docs/ons-pay-release-health.md` | `docs/ons-pay-release-health.md` | copied |
+| `docs/ons-pay-release-lifecycle.md` | `docs/ons-pay-release-lifecycle.md` | copied |
+| `docs/ons-pay-s3-storage.md` | `docs/ons-pay-s3-storage.md` | copied |
+| `docs/ons-pay-serving.md` | `docs/ons-pay-serving.md` | copied |
+| `docs/gdp-resilience-deployment.md` | `docs/gdp-resilience-deployment.md` | copied; the PR #119 integration run's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-gold.md` | `docs/gdp-resilience-gold.md` | copied; the Silver run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-ingestion.md` | `docs/gdp-resilience-ingestion.md` | copied |
+| `docs/gdp-resilience-postgres.md` | `docs/gdp-resilience-postgres.md` | copied; the Gold integration run's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-reader.md` | `docs/gdp-resilience-reader.md` | copied; the publication proof's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger; the reader script's link and its two command paths point to `examples/gdp_reader.py`, where P6-3 moved it |
+| `docs/gdp-resilience-silver.md` | `docs/gdp-resilience-silver.md` | copied; the Bronze replay run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/registry-ingestion.md` | `docs/registry-ingestion.md` | copied; bucket names: the curated archive's (twice) -> `example-bucket`, the registry mirror's -> `example-mirror-bucket` |
+| `docs/registry-handoff-ingestion.md` | `docs/registry-handoff-ingestion.md` | copied |
+| `docs/raw-registry-mirror.md` | `docs/raw-registry-mirror.md` | copied; the registry mirror's bucket name -> `example-mirror-bucket` |
+| `docs/raw-mirror-inventory.md` | `docs/raw-mirror-inventory.md` | copied |
+| `docs/economic-dashboard-handoff.md` | `docs/economic-dashboard-handoff.md` | copied |
+| `docs/economic-dashboard-refresh.md` | `docs/economic-dashboard-refresh.md` | copied |
+| `docs/persistent-postgres-datasets.md` | `docs/persistent-postgres-datasets.md` | copied |
+| `docs/proposals/debt-adjustment-incidence-panel-proposal.md` | `docs/debt-adjustment-incidence-panel-proposal.md` | copied |
+| `docs/proposals/detroit-berlin-techno-heritage-proposal.md` | `docs/detroit-berlin-techno-heritage-proposal.md` | copied |
+| `docs/proposals/eu-engel-basic-needs-proposal.md` | `docs/eu-engel-basic-needs-proposal.md` | copied |
+| `docs/proposals/eu-funds-absorption-panel-proposal.md` | `docs/eu-funds-absorption-panel-proposal.md` | copied |
+| `docs/proposals/eu-government-finance-panel-proposal.md` | `docs/eu-government-finance-panel-proposal.md` | copied |
+| `docs/proposals/eu-wages-house-prices-proposal.md` | `docs/eu-wages-house-prices-proposal.md` | copied |
+| `docs/proposals/europe-pay-productivity-panel-proposal.md` | `docs/europe-pay-productivity-panel-proposal.md` | copied |
+| `docs/proposals/europe-quality-of-life-proposal.md` | `docs/europe-quality-of-life-proposal.md` | copied |
+| `docs/proposals/european-football-club-control-proposal.md` | `docs/european-football-club-control-proposal.md` | copied |
+| `docs/proposals/house-techno-origins-proposal.md` | `docs/house-techno-origins-proposal.md` | copied |
+| `docs/proposals/household-wealth-debt-panel-proposal.md` | `docs/household-wealth-debt-panel-proposal.md` | copied |
+| `docs/proposals/ibiza-tourism-clubs-history-proposal.md` | `docs/ibiza-tourism-clubs-history-proposal.md` | copied |
+| `docs/proposals/ine-rents-registry-proposal.md` | `docs/ine-rents-registry-proposal.md` | copied; the candidate file's SHA-256 (twice) replaced with `<sha256>`, after which `ruff format` (which formats the Python blocks of Markdown files) joined the shortened `assert` expression onto one line |
+| `docs/proposals/llm-political-reference-proposal.md` | `docs/llm-political-reference-proposal.md` | copied; the CHES file's SHA-256 replaced with `<sha256>` |
+| `docs/proposals/new-york-dance-clubs-proposal.md` | `docs/new-york-dance-clubs-proposal.md` | copied |
+| `docs/proposals/oecd-health-systems-panel-proposal.md` | `docs/oecd-health-systems-panel-proposal.md` | copied |
+| `docs/proposals/portugal-electronic-music-1990s-proposal.md` | `docs/portugal-electronic-music-1990s-proposal.md` | copied |
+| `docs/proposals/portugal-gdp-population-revision-proposal.md` | `docs/portugal-gdp-population-revision-proposal.md` | copied |
+| `docs/proposals/portugal-public-contracts-panel-proposal.md` | `docs/portugal-public-contracts-panel-proposal.md` | copied |
+| `docs/proposals/postwar-settlement-panel-proposal.md` | `docs/postwar-settlement-panel-proposal.md` | copied |
+| `docs/proposals/rdatasets-glmm-benchmarks-proposal.md` | `docs/rdatasets-glmm-benchmarks-proposal.md` | copied |
+| `docs/proposals/san-francisco-dance-floor-proposal.md` | `docs/san-francisco-dance-floor-proposal.md` | copied |
+| `docs/proposals/sec-edgar-buyback-events-proposal.md` | `docs/sec-edgar-buyback-events-proposal.md` | copied |
+| `docs/proposals/skab-pump-testbed-proposal.md` | `docs/skab-pump-testbed-proposal.md` | copied |
+| `docs/proposals/snap-arxiv-citation-networks-proposal.md` | `docs/snap-arxiv-citation-networks-proposal.md` | copied |
+| `docs/proposals/sp500-buybacks-ceo-pay-proposal.md` | `docs/sp500-buybacks-ceo-pay-proposal.md` | copied |
+| `docs/proposals/spending-line-multipliers-panel-proposal.md` | `docs/spending-line-multipliers-panel-proposal.md` | copied |
+| `docs/proposals/sports-franchise-relocation-proposal.md` | `docs/sports-franchise-relocation-proposal.md` | copied |
+| `docs/proposals/structural-break-benchmark-proposal.md` | `docs/structural-break-benchmark-proposal.md` | copied |
+| `docs/proposals/uci-feature-selection-benchmarks-proposal.md` | `docs/uci-feature-selection-benchmarks-proposal.md` | copied |
+| `docs/proposals/us-germany-gdp-gap-proposal.md` | `docs/us-germany-gdp-gap-proposal.md` | copied |
+| `docs/examples/ons-pay-alert-rules.json` | `docs/examples/ons-pay-alert-rules.json` | copied byte-for-byte |
+| `docs/examples/ons-pay-health-dashboard.json` | `docs/examples/ons-pay-health-dashboard.json` | copied byte-for-byte |
+| `docs/examples/ons-pay-ops.crontab.example` | `docs/examples/ons-pay-ops.crontab.example` | copied byte-for-byte |
+| `README.md`, `CHANGELOG.md` | - | new in P6-0; this pull request adds the README's Documentation section and fills its CHANGELOG section |
