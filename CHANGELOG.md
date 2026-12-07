@@ -35,6 +35,46 @@ pull requests never edit the same lines.
 
 ### P6-9 Research refresh
 
+- New dependency: `data-platform-lakehouse` 0.2.0 by Git tag, without extras. It requires the
+  core and connectors tags this package requires, and two tags of one package cannot be
+  installed together, so `tests/test_package.py` checks that the pins agree;
+  `tests/test_dependency_boundary.py` allows `data_platform_lakehouse`.
+- From `data-platform-lab` at `41d96ff`, as P6-4 to P6-5b (nothing here differs from `3c77d31`,
+  nor from the lab's main at `5282133`), copied by `tools/extract.py`: `research_refresh.refresh`
+  and `research_refresh.cli` (the lab's `orchestration.research_refresh*`), and
+  `archive.adapters` and `archive.adapters_cli` (`research.adapters*`). Only imports changed:
+  the lab's research catalogue, generic archive, raw inventory and mirror, registry, research
+  command and generic curation are now the lakehouse's modules (`[equivalents.P6-9]` in the
+  module map), and every private helper imported across modules has the same name there.
+- `archive.definitions` (`research.definitions`): `DEFINITIONS` and `unit` are the lakehouse's
+  frozen v1 objects (`archive.models_v1`), which its research archive registers itself, instead
+  of definitions built from the GDP and ONS modules, which the archive registry would refuse as
+  a second unit resolver for the same dataset IDs. `ONS`, `columns`, `describe_models` and
+  `register` are the lab's. `tests/test_archive_definitions.py` builds the definitions as the
+  lab does and checks that they equal the frozen ones.
+- `archive.cli` (new): `research-data`, the lakehouse's research-data command with `models`,
+  `archive-gdp` and `archive-ons` registered, as the lab's package root registers them. The
+  lab's command also offers `resolve`, for article contracts, which stay in the lab.
+- The `research-data` and `research-refresh` commands, with the lab's names.
+- Configuration: `configs/research-ingest/eu-engel-basic-needs.recipe.json` and
+  `portugal-gdp-population-revision.recipe.json`, byte for byte, which registry ingestion jobs
+  name by their path in this repository.
+- Tests: the lab's refresh tests, except the check of the private pilot job; the adapters' part
+  of its research catalogue tests (the catalogue's own refusals went to the lakehouse, and the
+  article contract test stays in the lab); `tests/test_gdp_deploy_live.py`, opt-in
+  (`DPL_GDP_DEPLOY_TEST=1`), which loads the archived table by its exact pins instead of
+  resolving an article contract, without the R client; `tests/support/generic_archive.py`, the
+  lab's generic Silver test batch; and `tests/test_lab_compatibility_research_refresh.py`, which
+  compares refresh job identities and pins, refresh, verification and reuse reports, the
+  archive's objects and catalogue, refusals, both commands' JSON, the model definitions, the
+  adapters' manifests for an ONS vintage and a GDP deployment, and their Parquet checks with
+  values frozen from the lab's own code. The module map's plan test counts the three new moves
+  and the lakehouse equivalents.
+- CI: the wheel check of the lakehouse's definitions, of both commands' refusals and of DuckDB's
+  lazy loading; `gdp-resilience-ingestion.yml` runs the lab's complete deployment step again
+  (`test_gdp_deploy_live` and `test_research_catalog`, in a second disposable database), and
+  `integration.yml` runs `test_gdp_deploy_live` against its PostgreSQL service.
+
 ### P6-10 Composed CLI
 
 ## [0.1.0] - 2026-12-07
