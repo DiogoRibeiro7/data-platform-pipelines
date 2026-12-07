@@ -1,0 +1,778 @@
+{
+  "schema_version": 1,
+  "tables": [
+    {
+      "dataset_id": "pt-gdp-population-revision.nama_10_pe",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/nama_10_pe_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "na_item",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "na_item",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 31
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.demo_gind",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/demo_gind_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "indic_de",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 133
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.nama_10_gdp",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/nama_10_gdp_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "na_item",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "na_item",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 62
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.nama_10_a10_e",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/nama_10_a10_e_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "nace_r2",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "na_item",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "nace_r2",
+        "na_item",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 62
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.nama_10_pc",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/nama_10_pc_pt_eu27.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "na_item",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "na_item",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 124
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.tec00114",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/tec00114_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "indic_ppp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "ppp_cat18",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "indic_ppp",
+        "ppp_cat18",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 12
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.prc_ppp_ind",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/prc_ppp_ind_pt.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "na_item",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "ppp_cat",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "na_item",
+        "ppp_cat",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 30
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.lfsi_emp_a",
+      "sources": [
+        "datasets/eurostat-portugal-population-revision-2026-12-05/raw/lfsi_emp_a_pt_es_ie_eu27.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "indic_em",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "indic_em",
+        "sex",
+        "age",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 68
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.world_bank_wdi",
+      "sources": [
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/NY.GDP.DEFL.KD.ZG.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/NY.GDP.MKTP.CD.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/NY.GDP.MKTP.CN.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/NY.GDP.MKTP.KD.ZG.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/SL.TLF.TOTL.IN.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/SL.UEM.TOTL.ZS.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/SP.POP.1564.TO.ZS.json",
+        "datasets/world-bank-portugal-gdp-history-2026-12-05/raw/SP.POP.TOTL.json"
+      ],
+      "format": "worldbank-json",
+      "columns": [
+        {
+          "name": "indicator_id",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "indicator",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "country_id",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "countryiso3code",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "date",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": true
+        },
+        {
+          "name": "obs_status",
+          "type": "VARCHAR",
+          "nullable": true
+        },
+        {
+          "name": "decimal",
+          "type": "INTEGER",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "indicator_id",
+        "country_id",
+        "date"
+      ],
+      "expected_rows": 528
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.oecd_mig_emp_edu",
+      "sources": [
+        "datasets/oecd-migration-employment-portugal-2026-12-05/raw/oecd_mig_emp_edu_prt.csv"
+      ],
+      "format": "sdmx-csv",
+      "columns": [
+        {
+          "name": "STRUCTURE",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "STRUCTURE_ID",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "STRUCTURE_NAME",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "ACTION",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "REF_AREA",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "CITIZENSHIP",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "FREQ",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "MEASURE",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "SEX",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "BIRTH_PLACE",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "EDUCATION_LEV",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "UNIT_MEASURE",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "TIME_PERIOD",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "OBS_VALUE",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "OBS_STATUS",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "UNIT_MULT",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "DECIMALS",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "grain": [
+        "REF_AREA",
+        "CITIZENSHIP",
+        "FREQ",
+        "MEASURE",
+        "SEX",
+        "BIRTH_PLACE",
+        "EDUCATION_LEV",
+        "UNIT_MEASURE",
+        "TIME_PERIOD"
+      ],
+      "expected_rows": 88
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.declared_remuneration_per_job",
+      "sources": [
+        "datasets/portugal-gdp-population-revision-anchors-2026-12-05/raw/declared_remuneration_per_job.csv"
+      ],
+      "format": "csv",
+      "columns": [
+        {
+          "name": "year",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "mean_total_monthly_eur",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "growth_pct",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "relative_to_year",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "relative_change_pct",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "url",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "year"
+      ],
+      "expected_rows": 9
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.anchors",
+      "sources": [
+        "datasets/portugal-gdp-population-revision-anchors-2026-12-05/raw/anchors.csv"
+      ],
+      "format": "csv",
+      "columns": [
+        {
+          "name": "variable",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "year",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR",
+          "nullable": false
+        }
+      ],
+      "grain": [
+        "variable",
+        "country",
+        "year"
+      ],
+      "expected_rows": 13
+    },
+    {
+      "dataset_id": "pt-gdp-population-revision.rebenchmark_episodes",
+      "sources": [
+        "datasets/portugal-gdp-population-revision-anchors-2026-12-05/raw/rebenchmark_episodes.csv"
+      ],
+      "format": "csv",
+      "columns": [
+        {
+          "name": "country",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "episode",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "reference_year",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "population_revision",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "gdp_level_effect",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "population_effect_separable",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "url",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR",
+          "nullable": false
+        }
+      ],
+      "grain": [
+        "country",
+        "episode"
+      ],
+      "expected_rows": 5
+    }
+  ]
+}

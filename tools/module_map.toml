@@ -57,9 +57,8 @@ tests = "python/tests"
 # Lab module -> pipelines module, one group per pull request of the migration plan.
 #
 # Not here, on purpose:
-# - research/definitions, research/adapters, research/adapters_cli and curation/generic,
-#   curation/generic_cli: they go to data-platform-lakehouse (other planner); P6-9 imports them
-#   from there;
+# - curation/generic, curation/generic_cli and the research archive: they went to
+#   data-platform-lakehouse, from which P6-9 imports them ([equivalents.P6-9]);
 # - ingestion/csv_pipeline, api_pipeline, api_cli, cli, __main__, orchestration/runner,
 #   customer_etl, transform/, warehouse/, streaming/, recovery/ and the demos: they stay in the lab;
 # - validation/ (already core aliases) and publishing/ (connectors, core and lakehouse);
@@ -199,11 +198,35 @@ tests = "python/tests"
 "scripts/economic_dashboard_bundle.mjs" = "scripts/economic_dashboard_bundle.mjs"
 
 # ------------------------------------------------------------------ P6-9 Research refresh
-# Waits for the lakehouse tag: these modules import curation.generic and research.* from there.
-# The destination package, `research_refresh`, is created by P6-9.
+# The research refresh, and the GDP and ONS model definitions and archive adapters, which the
+# lakehouse's plan ("What stays in the lab") leaves to pipelines as domain code: they come here,
+# not to data-platform-lakehouse, as this map once said. They import the lakehouse's curation and
+# research archive ([equivalents.P6-9]). P6-9 creates the packages `research_refresh` and
+# `archive`.
 [moves.P6-9]
 "data_platform_lab.orchestration.research_refresh" = "data_platform_pipelines.research_refresh.refresh"
 "data_platform_lab.orchestration.research_refresh_cli" = "data_platform_pipelines.research_refresh.cli"
+"data_platform_lab.research.definitions" = "data_platform_pipelines.archive.definitions"
+"data_platform_lab.research.adapters" = "data_platform_pipelines.archive.adapters"
+"data_platform_lab.research.adapters_cli" = "data_platform_pipelines.archive.adapters_cli"
+
+# The lab modules that data-platform-lakehouse v0.2.0 holds, under their names there (its
+# PROVENANCE.md). The lab keeps its own copies until its lakehouse alias pull request, so they are
+# not yet in [aliases]; imports of them are rewritten to the lakehouse's modules.
+[equivalents.P6-9]
+"data_platform_lab.curation.generic" = "data_platform_lakehouse.curation.generic"
+"data_platform_lab.research.catalog" = "data_platform_lakehouse.archive.catalogue"
+"data_platform_lab.research.cli" = "data_platform_lakehouse.archive.cli"
+"data_platform_lab.research.generic_archive" = "data_platform_lakehouse.archive.generic"
+"data_platform_lab.research.inventory" = "data_platform_lakehouse.raw.inventory"
+"data_platform_lab.research.raw" = "data_platform_lakehouse.raw.mirror"
+"data_platform_lab.research.raw_cli" = "data_platform_lakehouse.raw.cli"
+"data_platform_lab.research.registry" = "data_platform_lakehouse.archive.registry"
+
+# The refresh tests build their job with the lab's generic-archive test helper, whose module
+# (test_generic_archive) the lakehouse took.
+[test_support.P6-9]
+"test_generic_archive" = "support.generic_archive"
 
 [files.P6-9]
 "configs/research-ingest/eu-engel-basic-needs.recipe.json" = "configs/research-ingest/eu-engel-basic-needs.recipe.json"

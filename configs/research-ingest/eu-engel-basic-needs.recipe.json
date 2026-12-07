@@ -1,0 +1,1009 @@
+{
+  "schema_version": 1,
+  "tables": [
+    {
+      "dataset_id": "eu-engel-basic-needs.hbs_str_t223",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/hbs_str_t223.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "quant_inc",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "coicop",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "quant_inc",
+        "coicop",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 15180
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.hbs_exp_t133",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/hbs_exp_t133.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "quant_inc",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "quant_inc",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 848
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.prc_hicp_aind",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/prc_hicp_aind.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "coicop",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "coicop",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 3292
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.prc_hicp_inw",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/prc_hicp_inw.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "coicop",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "coicop",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1232
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_li02",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_li02.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "statinfo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "statinfo",
+        "unit",
+        "rskpovth",
+        "sex",
+        "age",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1372
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_li45",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_li45.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "sex",
+        "age",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 587
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mded01",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mded01.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1764
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_lvho07a",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_lvho07a.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "rskpovth",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1746
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_lvho02",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_lvho02.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "tenure",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "rskpovth",
+        "hhcomp",
+        "tenure",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 11928
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes01",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes01.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1785
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes03",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes03.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1785
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes04",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes04.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1785
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes06",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes06.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1785
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes07",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes07.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "hhcomp",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "hhcomp",
+        "rskpovth",
+        "unit",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1785
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mddu06a",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mddu06a.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "rskpovth",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1008
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mddu07a",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mddu07a.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "rskpovth",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1008
+    },
+    {
+      "dataset_id": "eu-engel-basic-needs.ilc_mdes10a",
+      "sources": [
+        "datasets/eurostat-engel-basic-needs-2026-12-06/raw/ilc_mdes10a.json"
+      ],
+      "format": "jsonstat",
+      "columns": [
+        {
+          "name": "freq",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "rskpovth",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "sex",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "geo",
+          "type": "VARCHAR",
+          "nullable": false
+        },
+        {
+          "name": "time",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "DOUBLE",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": true
+        }
+      ],
+      "grain": [
+        "freq",
+        "unit",
+        "rskpovth",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "expected_rows": 1008
+    }
+  ]
+}

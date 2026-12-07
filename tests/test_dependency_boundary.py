@@ -1,4 +1,4 @@
-"""Pipelines import the standard library, core, connectors, DataExcept and their drivers only.
+"""Pipelines import the standard library, core, connectors, lakehouse, DataExcept and drivers.
 
 Every module under ``src/data_platform_pipelines`` is parsed, not imported, so an import inside a
 function, under ``TYPE_CHECKING``, behind ``try`` or through ``importlib`` is checked as well.
@@ -24,7 +24,15 @@ import pytest
 PACKAGE = "data_platform_pipelines"
 REPOSITORY = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = REPOSITORY / "src" / PACKAGE
-ALLOWED = frozenset({PACKAGE, "data_platform_core", "data_platform_connectors", "dataexcept"})
+ALLOWED = frozenset(
+    {
+        PACKAGE,
+        "data_platform_core",
+        "data_platform_connectors",
+        "data_platform_lakehouse",  # since P6-9
+        "dataexcept",
+    }
+)
 """Top-level packages every module may import, besides the standard library."""
 REFUSED = ("data_platform_lab", "data_platform_ops", "data_platform_access")
 """Packages that must never be imported: the lab, the private control plane, the access SDK."""
@@ -78,6 +86,7 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     ("psycopg", f"{PACKAGE}.promotion.neon"),
     # P6-8 Economic dashboard
     # P6-9 Research refresh
+    ("duckdb", f"{PACKAGE}.archive.adapters"),
     # P6-10 Composed CLI
 )
 """``(driver, module)`` pairs: a driver may be imported only by the modules paired with it."""
@@ -238,7 +247,7 @@ def test_the_check_refuses_the_lab_the_control_plane_and_access(package: str) ->
         ("import importlib\nimportlib.import_module('duckdb')\n", f"{PACKAGE}.ons_pay.curation"),
         ("import pyarrow\n", f"{PACKAGE}.gdp_resilience.gold"),
         ("import pandas\n", f"{PACKAGE}.ons_pay.monitoring.monitor"),
-        ("import data_platform_lakehouse\n", f"{PACKAGE}.registry.handoff"),
+        ("import pyiceberg\n", f"{PACKAGE}.registry.handoff"),
         ("from . import handoff\n", f"{PACKAGE}.registry"),
         ("from .handoff import HandoffError\n", f"{PACKAGE}.registry.fetch"),
         ("import importlib\nimportlib.import_module(name)\n", f"{PACKAGE}.ons_pay.publish_cli"),

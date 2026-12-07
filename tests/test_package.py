@@ -34,6 +34,8 @@ PACKAGES = (
     "promotion",
     "economic_dashboard",
     "cli",
+    "research_refresh",  # P6-9
+    "archive",  # P6-9
 )
 """The packages that the extraction pull requests move modules into (README.md, "Modules")."""
 DRIVERS = (
@@ -91,6 +93,20 @@ def test_the_distribution_requires_core_connectors_and_dataexcept_by_tag() -> No
         "git+https://github.com/DiogoRibeiro7/data-platform-connectors.git@v0.2.0"
     ]
     assert _requirement("dataexcept") == ["DataExcept (==1.2.0)"]
+
+
+def test_the_distribution_requires_the_lakehouse_by_tag_with_the_same_core_and_connectors() -> None:
+    """P6-9: the lakehouse, without extras. Two tags of one package cannot be installed together,
+    so the core and connectors tags the lakehouse requires are the ones required here."""
+    assert _requirement("data-platform-lakehouse") == [
+        "data-platform-lakehouse @ "
+        "git+https://github.com/DiogoRibeiro7/data-platform-lakehouse.git@v0.2.0"
+    ]
+    lakehouse = importlib.metadata.requires("data-platform-lakehouse") or []
+    for name in ("data-platform-core", "data-platform-connectors"):
+        (ours,) = _requirement(name)
+        (theirs,) = [item for item in lakehouse if item.lower().startswith(name)]
+        assert theirs.split(" @ ")[1] == ours.split(" @ ")[1], name
 
 
 def test_the_distribution_offers_every_planned_extra_with_the_lab_s_constraints() -> None:
