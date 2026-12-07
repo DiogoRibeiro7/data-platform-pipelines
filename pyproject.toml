@@ -62,6 +62,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.mypy]
 python_version = "3.11"
+# Type-check for Linux on every runner, as the extraction checks do: the pipelines run on Linux,
+# and the ONS publication evidence archive uses POSIX-only names (os.O_DIRECTORY, os.O_NOFOLLOW,
+# fcntl.flock) that typeshed hides on Windows. Its tests skip on Windows.
+platform = "linux"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
