@@ -45,6 +45,8 @@ DRIVERS = (
     "bson",
     "psycopg",
     "psycopg_binary",
+    "pydantic",
+    "pydantic_core",
     "boto3",
     "botocore",
     "s3transfer",

@@ -343,6 +343,67 @@ jobs:
                   raise AssertionError("pymongo loaded without the mongodb extra")
 
           # P6-5b ONS serving and releases
+          # Importing the API module loads neither FastAPI nor pydantic; with the serving extra
+          # the app builds, with its OpenAPI document, and without it the serve command names the
+          # extra instead of starting a server. Both commands refuse from the console script
+          # before they read data or connect.
+          check = (
+              "import sys, data_platform_pipelines.ons_pay.api; "
+              "loaded = {name.split('.')[0] for name in sys.modules}; "
+              "assert not loaded & {'fastapi', 'pydantic', 'starlette', 'uvicorn'}, loaded"
+          )
+          subprocess.run([sys.executable, "-I", "-c", check], check=True)
+          environment = {
+              k: v
+              for k, v in os.environ.items()
+              if not k.startswith(("DPL_", "AWS_", "ONS_PAY_", "DATABASE_URL"))
+          }
+          pins = [
+              "--data-root", "missing",
+              "--baseline-registry-commit", "a" * 40, "--baseline-source-sha256", "b" * 64,
+              "--candidate-registry-commit", "c" * 40, "--candidate-source-sha256", "d" * 64,
+          ]
+          postgresql = ["ons-pay-serve", "--backend", "postgresql", "--target-id", "example-target"]
+          for arguments, code, expected in (
+              (["ons-pay-serve", "--help"], 0, "--reader-env-file"),
+              (["ons-pay-serve", "--port", "0"], 2, "--port must be between 1 and 65535"),
+              (postgresql, 2, "Set ONS_PAY_POSTGRES_READER_DSN or --reader-env-file"),
+              ([*postgresql, "--host", "0.0.0.0"], 2, "requires loopback"),
+              (["ons-pay-compare", "--help"], 0, "--max-absolute-pay-revision-gbp"),
+              (["ons-pay-compare", *pins], 2, "both baseline and candidate must be curated"),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
+          from data_platform_pipelines.ons_pay import api
+
+          if extra == "serving":
+              app = api.create_app(pathlib.Path("missing"))
+              routes = {getattr(route, "path", "") for route in app.routes}
+              assert "/v1/ons-pay/areas/{area_code}/trend" in routes, routes
+              assert "VintagesResponse" in app.openapi()["components"]["schemas"]
+          else:
+              try:
+                  api.create_app(pathlib.Path("missing"))
+              except ModuleNotFoundError as error:
+                  assert error.name == "fastapi", error
+              else:
+                  raise AssertionError("FastAPI loaded without the serving extra")
+              result = subprocess.run(
+                  [str(script), "ons-pay-serve"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == 2, result
+              assert "install the serving extra first" in result.stderr, result.stderr
 
           # P6-6 ONS alerting
 

@@ -44,7 +44,9 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     ),
     "ons-pay-publish": ("data_platform_pipelines.ons_pay.publish_cli", "main"),
     "ons-pay-publish-plan": ("data_platform_pipelines.ons_pay.publish_plan_cli", "main"),
-    # P6-5b ONS serving and releases: ons-pay-serve, ons-pay-compare
+    # P6-5b ONS serving and releases
+    "ons-pay-compare": ("data_platform_pipelines.ons_pay.compare_cli", "main"),
+    "ons-pay-serve": ("data_platform_pipelines.ons_pay.serving_cli", "main"),
     # P6-6 ONS alerting: ons-pay-release
     # P6-7 Promotion: neon-production, ons-pay-postgres
     # P6-9 Research refresh: research-refresh

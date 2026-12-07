@@ -1,8 +1,9 @@
 """The synthetic ONS pay inputs and curation helpers of the lab's ``test_ons_pay_serving``.
 
-``support.registry_fetch`` builds its payload from ``PAY_CSV``; the ONS publication tests curate
-and pin a vintage with ``_curate`` and ``_pin``. The definitions are the lab's, unchanged; only
-the imports name the modules here.
+``support.registry_fetch`` builds its payload from ``PAY_CSV``; ``test_ons_pay_serving`` itself,
+and the ONS publication, comparison and release tests, curate and pin vintages with ``_curate``
+and ``_pin``, which the lab's tests import from ``test_ons_pay_serving``. The definitions are the
+lab's, unchanged; only the imports name the modules here.
 """
 
 from __future__ import annotations

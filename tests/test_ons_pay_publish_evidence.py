@@ -32,6 +32,7 @@ from data_platform_pipelines.ons_pay.publish_gate import (
 from data_platform_pipelines.ons_pay.publish_plan import PublishPlan, plan_ons_pay_publishing
 from data_platform_pipelines.ons_pay.publish_reconcile import reconcile_mongodb
 from data_platform_pipelines.ons_pay.publish_sinks import publish_mongodb
+from data_platform_pipelines.ons_pay.release_store import ReleaseStore
 
 pytestmark = pytest.mark.skipif(
     os.name != "posix", reason="durable recording uses POSIX locks/fsync"
@@ -151,6 +152,22 @@ def test_duplicate_attempt_is_idempotent_and_conflicting_outcome_is_rejected(pre
         _record(prepared, ended_at=START + timedelta(seconds=3))
     assert archive.get_attempt(ATTEMPT) == first
     assert _snapshot(archive.root) == before
+
+
+def test_failed_new_attempt_does_not_change_acceptance_or_release_pointer(prepared: Any) -> None:
+    archive, plan, _ = prepared
+    release = ReleaseStore(archive.data_root)
+    release.activate(
+        candidate=plan.vintage, expected_generation=0, bootstrap=True, reason="Fixture"
+    )
+    release_before = _snapshot(release.root)
+    accepted = _record(prepared)
+    accepted_bytes = (archive.root / f"{accepted.record_sha256}.json").read_bytes()
+    _record(
+        prepared, attempt_id=str(uuid4()), failure_code="database_error", receipt=None, report=None
+    )
+    assert (archive.root / f"{accepted.record_sha256}.json").read_bytes() == accepted_bytes
+    assert _snapshot(release.root) == release_before
 
 
 @pytest.mark.parametrize("stage", ["file_sync", "link", "directory_sync"])
