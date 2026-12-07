@@ -1,0 +1,68 @@
+[tool.poetry]
+name = "data-platform-pipelines"
+version = "0.1.0"
+description = "Pipelines of the data platform: registry handoffs, GDP resilience, ONS pay curation, publication, monitoring and promotion."
+authors = []
+readme = "README.md"
+license = "MIT"
+packages = [{ include = "data_platform_pipelines", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.15"
+# The lab's own constraints (python/pyproject.toml at the source commit): core with its manifest
+# extra, connectors with the S3 and PostgreSQL drivers, and DataExcept.
+data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0", extras = ["manifest"] }
+data-platform-connectors = { git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.1.0", extras = ["s3", "postgresql"] }
+DataExcept = "1.2.0"
+# Drivers the pipeline modules import themselves, each only in the modules of its extra
+# (tests/test_dependency_boundary.py). The lock holds DuckDB 2.0.1, as the lab's does.
+duckdb = { version = ">=2.0.1,<3.0", optional = true }  # MotherDuck rejects 2.0.0
+fastapi = { version = ">=0.120,<1.0", optional = true }
+uvicorn = { version = ">=0.38,<1.0", optional = true }
+psycopg = { version = ">=3.2,<4.0", extras = ["binary"], optional = true }
+pymongo = { version = ">=4.10,<5.0", optional = true }
+boto3 = { version = ">=1.40,<2.0", optional = true }
+
+[tool.poetry.extras]
+analytics = ["duckdb"]
+serving = ["duckdb", "fastapi", "uvicorn"]
+postgresql = ["psycopg"]
+mongodb = ["pymongo"]
+s3 = ["boto3"]
+
+[tool.poetry.scripts]
+data-platform-pipelines = "data_platform_pipelines.cli.main:main"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+ruff = ">=0.4"
+mypy = ">=1.10"
+# FastAPI's TestClient, for the serving tests that later pull requests move.
+httpx = ">=0.28,<1.0"
+# No module imports pyarrow. It is locked at the lab's version (26.0.1, which the lab gets through
+# pyiceberg's pyarrow extra, hence this constraint) so that the development environment matches
+# the lab's when the lakehouse brings Parquet curation in.
+pyarrow = ">=17.0.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tools"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["tests/tools/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+exclude = ["^tests/tools/fixtures/"]
