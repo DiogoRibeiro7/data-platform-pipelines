@@ -239,6 +239,78 @@ jobs:
                   raise AssertionError("DuckDB loaded without the analytics extra")
 
           # P6-3 GDP serving and deploy
+          # The PostgreSQL schema has the digest that publication receipts record, the three
+          # commands refuse incomplete selections from the console script before any connection,
+          # and the reader loads FastAPI and uvicorn only to serve, from the serving extra.
+          import os
+
+          from data_platform_pipelines.gdp_resilience import deploy, postgres, reader_api
+
+          schema = "f3b7195396b4d25d48e35917d3fab490ef4cf8bd227654888bbb338c483c07fa"
+          assert postgres.schema_sha256() == schema, postgres.schema_sha256()
+          assert sum(deploy.COUNTS.values()) == 53 and deploy.TOTAL_BYTES == 8_518_600
+          environment = {
+              k: v for k, v in os.environ.items() if not k.startswith(("DPL_", "AWS_", "PG"))
+          }
+          reader = {**environment, "DPL_GDP_POSTGRES_READER_DSN": "postgresql://127.0.0.1/check"}
+          serve = [
+              "gdp-resilience-serve", "--target-id", "local-check", "--vintage-sha256", "0" * 64,
+              "--sources", "missing.json", "--handoff-dir", "missing",
+              "--silver-receipt", "missing.json", "--gold-receipt", "missing.json",
+          ]
+          if extra == "serving":
+              served = (1, "Cannot validate the selected local Gold vintage or reader settings.")
+          else:
+              served = (2, "Install the serving extra")
+          for arguments, settings, code, expected in (
+              (
+                  ["gdp-resilience-postgres", "preview", "--target-id", "prod"],
+                  environment,
+                  2,
+                  "Use an explicit local-* or neon-dev-* target label.",
+              ),
+              (
+                  ["gdp-resilience-postgres", "preview", "--target-id", "local-check"],
+                  environment,
+                  2,
+                  "Select all source inventories, receipts and the full vintage SHA-256.",
+              ),
+              (serve, environment, 2, "Set the dedicated DPL_GDP_POSTGRES_READER_DSN."),
+              (serve, reader, *served),
+              (
+                  ["gdp-resilience-deploy", "plan"],
+                  environment,
+                  2,
+                  "Select the source inventory, trusted handoffs and private work root.",
+              ),
+              (
+                  ["gdp-resilience-deploy", "init-schema"],
+                  environment,
+                  2,
+                  "Select the explicit target, database host and database name.",
+              ),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=settings,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
+          if extra == "serving":
+              # The routes only: no request reaches the reader, which is not built here.
+              app = reader_api.create_app(None)
+              routes = {getattr(route, "path", "") for route in app.routes}
+              assert "/v1/gdp-resilience/tables/{table}" in routes, routes
+          else:
+              try:
+                  reader_api.create_app(None)
+              except ModuleNotFoundError as error:
+                  assert error.name == "fastapi", error
+              else:
+                  raise AssertionError("FastAPI loaded without the serving extra")
 
           # P6-4 ONS refresh and monitoring
 

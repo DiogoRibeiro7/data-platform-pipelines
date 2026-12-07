@@ -24,8 +24,10 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     "gdp-resilience-gold": ("data_platform_pipelines.gdp_resilience.gold_cli", "main"),
     "gdp-resilience-ingest": ("data_platform_pipelines.gdp_resilience.bronze", "main"),
     "gdp-resilience-silver": ("data_platform_pipelines.gdp_resilience.silver_cli", "main"),
-    # P6-3 GDP serving and deploy: gdp-resilience-postgres, gdp-resilience-serve,
-    #      gdp-resilience-deploy
+    # P6-3 GDP serving and deploy
+    "gdp-resilience-deploy": ("data_platform_pipelines.gdp_resilience.deploy_cli", "main"),
+    "gdp-resilience-postgres": ("data_platform_pipelines.gdp_resilience.postgres_cli", "main"),
+    "gdp-resilience-serve": ("data_platform_pipelines.gdp_resilience.reader_cli", "main"),
     # P6-4 ONS refresh and monitoring: ons-pay-curate, ons-pay-refresh, ons-pay-transform,
     #      ons-pay-monitor, ons-pay-job-status, ons-pay-load-verify
     # P6-5a ONS publication: ons-pay-publish, ons-pay-publish-plan, ons-pay-publication-history,

@@ -69,6 +69,28 @@ pull requests never edit the same lines.
 
 ### P6-3 GDP serving and deploy
 
+- From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`: `gdp_resilience.postgres`
+  and `gdp_resilience.postgres_cli` (the lab's `serving.gdp_postgres*`), `gdp_resilience.reader`,
+  `gdp_resilience.reader_api` and `gdp_resilience.reader_cli` (`serving.gdp_reader*`),
+  `gdp_resilience.deploy` and `gdp_resilience.deploy_cli` (`orchestration.gdp_deploy*`), and the
+  reader scripts `examples/gdp_reader.py`, `examples/ons_pay_reader.py` and
+  `examples/research_data.R` (the lab's `scripts/`). Only imports changed, except that
+  `reader_api` imports FastAPI when it builds the app and `reader_cli` imports it before
+  serving, so that both modules import without the `serving` extra.
+- The `gdp-resilience-postgres`, `gdp-resilience-serve` and `gdp-resilience-deploy` commands,
+  with the lab's names.
+- `.github/workflows/gdp-resilience-ingestion.yml`, the lab's offline Bronze, Silver, Gold,
+  PostgreSQL and deployment checks against the pinned public registry commits, with this
+  repository's paths, console script and extras. `integration.yml` gains its PostgreSQL service
+  and the steps that rebuild that evidence and run `tests/test_gdp_postgres_live.py`.
+- Tests: the lab's GDP PostgreSQL, reader and deploy tests, the opt-in live PostgreSQL test, and
+  `tests/test_lab_compatibility_gdp_serving.py`, which compares the publication plan, the schema
+  and the SQL that publication issues, the reader's pages and JSON, the API's responses, the
+  deployment's plan and receipts, and the commands' reports and refusals with values frozen from
+  the lab's own code. `tests/test_gdp_deploy_live.py` stays in the lab until P6-9.
+- psycopg, DuckDB, FastAPI and uvicorn are paired with the modules that import them in the
+  boundary test, and the bucket name in the deploy tests is `example-bucket`.
+
 ### P6-4 ONS refresh and monitoring
 
 ### P6-5a ONS publication
