@@ -74,7 +74,9 @@ jobs:
         run: poetry run mypy src tests tools
 
       - name: Tests
-        run: poetry run pytest -q
+        # A short base directory, as the lab's Windows job uses for the ONS tests: their curated
+        # paths (commit and SHA-256 directories) pass Windows' 260-character limit otherwise.
+        run: poetry run pytest -q --basetemp="$RUNNER_TEMP/pytest"
 
   package:
     name: Wheel install (Python ${{ matrix.python-version }})
@@ -241,6 +243,49 @@ jobs:
           # P6-3 GDP serving and deploy
 
           # P6-4 ONS refresh and monitoring
+          # The curation SQL ships in the wheel with the lab's bytes; DuckDB connects only with
+          # an extra that installs it, and otherwise the analytics extra is named; the six
+          # commands run from the console script without a service or a setting.
+          import hashlib
+
+          from dataexcept import DependencyError
+
+          from data_platform_pipelines.ons_pay import curation
+
+          sql = importlib.resources.files("data_platform_pipelines.ons_pay").joinpath("sql")
+          for name, digest in (
+              ("ons_pay_geography_year.sql", "1744d4eab3030e56108194323a81c990dee599333066906331342d0b4712c7c2"),
+              ("ons_pay_local_authority_yoy.sql", "fa17d6b2b159abbed93b0bb51b5a5e51c3fd634e4f3a7fcc13b5336ec0605aac"),
+              ("ons_pay_quality.sql", "d435e30079035455fd9d6262acf2026bda76490c437384f662623a3f804b8a0e"),
+              ("ons_pay_silver.sql", "fe8cbd46327293d24744110d61d746e6b73dd527b2f6ff8ef20f44a53c3abe28"),
+          ):
+              assert hashlib.sha256(sql.joinpath(name).read_bytes()).hexdigest() == digest, name
+          if extra in {"analytics", "serving"}:
+              curation._connect().close()
+          else:
+              try:
+                  curation._connect()
+              except DependencyError as error:
+                  assert "analytics extra" in str(error), error
+              else:
+                  raise AssertionError("DuckDB connected without an extra that installs it")
+          for arguments, code, expected in (
+              (["ons-pay-curate", "--help"], 0, "--receipt"),
+              (["ons-pay-refresh", "--help"], 0, "--job"),
+              (["ons-pay-transform", "--help"], 0, "--load-audit"),
+              (["ons-pay-monitor", "--help"], 0, "--registry-commit"),
+              (["ons-pay-job-status"], 2, "Invalid or missing arguments"),
+              (["ons-pay-load-verify", "--help"], 0, "--load-audit"),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-5a ONS publication
 

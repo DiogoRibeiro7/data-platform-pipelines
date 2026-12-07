@@ -127,6 +127,15 @@ tests = "python/tests"
 "data_platform_lab.observability.ons_pay_load_verification" = "data_platform_pipelines.ons_pay.monitoring.load_verification"
 "data_platform_lab.observability.ons_pay_load_verification_cli" = "data_platform_pipelines.ons_pay.monitoring.load_verification_cli"
 
+# The ONS tests import helpers from test files that later pull requests move (test_registry_fetch
+# in P6-5a, test_ons_pay_serving in P6-5b) or that connectors owns (test_storage_s3): those
+# helpers live in tests/support/. Imports from the ONS test files of this group, and from
+# test_local_run_guard (P6-1), stay as they are: those files are here.
+[test_support.P6-4]
+"test_ons_pay_serving" = "support.ons_pay_serving"
+"test_registry_fetch" = "support.registry_fetch"
+"test_storage_s3" = "support.storage_s3"
+
 # ------------------------------------------------------------------ P6-5a ONS publication
 [moves.P6-5a]
 "data_platform_lab.serving.publish_plan" = "data_platform_pipelines.ons_pay.publish_plan"

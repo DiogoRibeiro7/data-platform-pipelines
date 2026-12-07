@@ -62,6 +62,23 @@ has not arrived yet.
 | `configs/gdp-resilience-sources.json` | the reviewed source inventory: each snapshot's registry commit and every object's path, SHA-256 and size |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
+| `data_platform_pipelines.ons_pay.curation` | model one verified ONS pay snapshot, from its registry ingestion receipt, as audited, immutable Silver and Gold Parquet; the SQL is `ons_pay/sql/` |
+| `data_platform_pipelines.ons_pay.curation_cli` | `ons-pay-curate` |
+| `data_platform_pipelines.ons_pay.catalog` | discover vetted curation receipts and query the fixed curated Parquet tables, read-only |
+| `data_platform_pipelines.ons_pay.refresh` | verify, ingest, curate and audit pinned ONS pay snapshots from checkouts or over HTTPS, or stop after a load-only raw load |
+| `data_platform_pipelines.ons_pay.refresh_job` | read a saved refresh job, identified by the SHA-256 of its bytes |
+| `data_platform_pipelines.ons_pay.job_preparation` | prepare and save refresh jobs |
+| `data_platform_pipelines.ons_pay.refresh_cli` | `ons-pay-refresh` |
+| `data_platform_pipelines.ons_pay.transform` | curate a completed raw-load batch, with its own audit |
+| `data_platform_pipelines.ons_pay.transform_cli` | `ons-pay-transform` |
+| `data_platform_pipelines.ons_pay.monitoring.batch_audit` | the completed-run records that the refresh and transformation monitors share |
+| `data_platform_pipelines.ons_pay.monitoring.transform_audits` | verify transformation audits and the evidence they link |
+| `data_platform_pipelines.ons_pay.monitoring.monitor` | integrity, freshness and audit checks of a pinned vintage, as JSON or Prometheus metrics |
+| `data_platform_pipelines.ons_pay.monitoring.monitor_cli` | `ons-pay-monitor` |
+| `data_platform_pipelines.ons_pay.monitoring.job_status` | the status and success age of a saved job, from its audits |
+| `data_platform_pipelines.ons_pay.monitoring.job_status_cli` | `ons-pay-job-status` |
+| `data_platform_pipelines.ons_pay.monitoring.load_verification` | check stored raw loads, local or S3, without downloading or writing |
+| `data_platform_pipelines.ons_pay.monitoring.load_verification_cli` | `ons-pay-load-verify` |
 | **P6-5a ONS publication** | ONS pay publication plans, sinks, reconciliation, gate and evidence |
 | **P6-5b ONS serving and releases** | ONS pay PostgreSQL catalogue, API, comparison and release store |
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
@@ -106,6 +123,9 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `gdp_resilience.bronze`, `gdp_resilience.silver_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-3 GDP serving and deploy** | |
 | **P6-4 ONS refresh and monitoring** | |
+| `ons_pay.curation`, `ons_pay.curation_cli`; `ons_pay.refresh`, `ons_pay.refresh_cli` and `ons_pay.transform`, `ons_pay.transform_cli`, except previews (`--dry-run`) and load-only runs | `analytics` or `serving` (DuckDB) |
+| `ons_pay.catalog` (queries and table checks), `ons_pay.monitoring.monitor`, `ons_pay.monitoring.monitor_cli` | `analytics` or `serving` (DuckDB) |
+| `ons_pay.refresh_cli`, `ons_pay.transform_cli`, `ons_pay.monitoring.load_verification_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-5a ONS publication** | |
 | **P6-5b ONS serving and releases** | |
 | **P6-6 ONS alerting** | |

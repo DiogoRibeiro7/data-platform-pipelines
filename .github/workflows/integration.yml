@@ -64,6 +64,60 @@ jobs:
       # P6-3 GDP serving and deploy
 
       # P6-4 ONS refresh and monitoring
+      - name: Start a disposable Garage S3 service
+        run: |
+          # The lab's single-node Garage (image, configuration, region and default bucket), with
+          # keys generated for this run instead of the lab's committed development keys.
+          access_key="GK$(openssl rand -hex 12)"
+          secret_key="$(openssl rand -hex 32)"
+          echo "::add-mask::$secret_key"
+          cat > "$RUNNER_TEMP/garage.toml" <<EOF
+          metadata_dir = "/var/lib/garage/meta"
+          data_dir = "/var/lib/garage/data"
+          db_engine = "lmdb"
+          replication_factor = 1
+          compression_level = 1
+
+          rpc_bind_addr = "[::]:3901"
+          rpc_secret = "$(openssl rand -hex 32)"
+
+          [s3_api]
+          s3_region = "garage"
+          api_bind_addr = "[::]:3900"
+          EOF
+          docker run --detach --name garage \
+            --publish 127.0.0.1:3900:3900 \
+            --volume "$RUNNER_TEMP/garage.toml:/etc/garage.toml:ro" \
+            --env GARAGE_DEFAULT_ACCESS_KEY="$access_key" \
+            --env GARAGE_DEFAULT_SECRET_KEY="$secret_key" \
+            --env GARAGE_DEFAULT_BUCKET=data-platform-lab \
+            dxflrs/garage:v2.3.0 /garage server --single-node --default-bucket
+          for attempt in $(seq 1 120); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              http://127.0.0.1:3900/ || true)
+            if [ "$status" -ge 200 ] && [ "$status" -lt 500 ]; then
+              break
+            fi
+            if [ "$attempt" -eq 120 ]; then
+              echo "Garage S3 API did not become ready" >&2
+              docker logs garage >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          {
+            echo "AWS_ACCESS_KEY_ID=$access_key"
+            echo "AWS_SECRET_ACCESS_KEY=$secret_key"
+          } >> "$GITHUB_ENV"
+
+      - name: ONS raw storage, replay, transformation and verification against Garage
+        env:
+          ONS_PAY_LIVE_S3: "1"
+          AWS_DEFAULT_REGION: garage
+          DPL_S3_BUCKET: data-platform-lab
+          DPL_S3_ENDPOINT_URL: http://127.0.0.1:3900
+        run: poetry run pytest -q tests/test_ons_pay_s3_live.py
+
 
       # P6-5a ONS publication
 

@@ -71,6 +71,30 @@ pull requests never edit the same lines.
 
 ### P6-4 ONS refresh and monitoring
 
+- From `data-platform-lab` at `41d96ff` rather than `3c77d31`, so as to include the lab's ONS
+  audit-timing fixes (#184, #185), copied by `tools/extract.py`: `ons_pay.curation` (the lab's
+  `curation.ons_pay`) with its SQL in `ons_pay/sql/`, `ons_pay.curation_cli`, `ons_pay.catalog`
+  (`serving.catalog`), `ons_pay.refresh`, `ons_pay.refresh_job`, `ons_pay.job_preparation`,
+  `ons_pay.refresh_cli`, `ons_pay.transform` and `ons_pay.transform_cli`
+  (`orchestration.ons_pay_*`), and `ons_pay.monitoring.batch_audit`, `transform_audits`,
+  `monitor`, `monitor_cli`, `job_status`, `job_status_cli`, `load_verification` and
+  `load_verification_cli` (`observability.ons_pay_*`). Only imports and the SQL's resource
+  package changed, except that the catalogue imports DuckDB where it queries, so that it imports
+  without the `analytics` extra, and one docstring names the transformation-audit reader's
+  module here.
+- The `ons-pay-curate`, `ons-pay-refresh`, `ons-pay-transform`, `ons-pay-monitor`,
+  `ons-pay-job-status` and `ons-pay-load-verify` commands, with the lab's names. The
+  dispatcher's help prints its command list without wrapping, which split names at hyphens.
+- Tests: the lab's ONS curation, refresh, job, transformation, monitoring, load-verification,
+  S3 and clock-step tests, and its registry fetch-retry and verified-reuse tests (the demo's
+  clock-step test stays in the lab), with the helpers they share in `tests/support/`, and
+  `tests/test_lab_compatibility_ons_refresh.py`, which compares job files, SQL and file
+  digests, the curated layout and tables, audits, reports, metrics and command output with
+  values frozen from the lab's own code.
+- CI: the wheel check of the SQL digests and the six commands, a short pytest `--basetemp` for
+  Windows' path limit, and a disposable Garage S3 service for the live ONS test in the
+  integration workflow.
+
 ### P6-5a ONS publication
 
 ### P6-5b ONS serving and releases
