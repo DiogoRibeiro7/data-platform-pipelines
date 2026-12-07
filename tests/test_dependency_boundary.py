@@ -51,6 +51,14 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     # P6-2 GDP data path
     ("duckdb", f"{PACKAGE}.gdp_resilience.silver"),
     # P6-3 GDP serving and deploy
+    ("duckdb", f"{PACKAGE}.gdp_resilience.postgres"),
+    ("fastapi", f"{PACKAGE}.gdp_resilience.reader_api"),
+    ("fastapi", f"{PACKAGE}.gdp_resilience.reader_cli"),
+    ("psycopg", f"{PACKAGE}.gdp_resilience.deploy"),
+    ("psycopg", f"{PACKAGE}.gdp_resilience.postgres"),
+    ("psycopg", f"{PACKAGE}.gdp_resilience.postgres_cli"),
+    ("psycopg", f"{PACKAGE}.gdp_resilience.reader"),
+    ("uvicorn", f"{PACKAGE}.gdp_resilience.reader_cli"),
     # P6-4 ONS refresh and monitoring
     ("duckdb", f"{PACKAGE}.ons_pay.catalog"),
     ("duckdb", f"{PACKAGE}.ons_pay.curation"),

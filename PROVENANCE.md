@@ -91,6 +91,24 @@ heading below, so that parallel pull requests never edit the same lines.
 
 | File here | Original path at the source commit | Treatment |
 |---|---|---|
+| `src/data_platform_pipelines/gdp_resilience/postgres.py` | `python/src/data_platform_lab/serving/gdp_postgres.py` | copied; rewritten: the import statements at lines 18-20 (`data_platform_lab.curation.gdp_gold` -> `data_platform_pipelines.gdp_resilience.gold`; `data_platform_lab.curation.gdp_silver` -> `data_platform_pipelines.gdp_resilience.silver`; `data_platform_lab.serving.postgres_service` -> `data_platform_pipelines.serving.postgres_service`). Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/postgres_cli.py` | `python/src/data_platform_lab/serving/gdp_postgres_cli.py` | copied; rewritten: the import statement at line 12 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`). Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/reader.py` | `python/src/data_platform_lab/serving/gdp_reader.py` | copied; rewritten: the import statement at line 17 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`). Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/reader_api.py` | `python/src/data_platform_lab/serving/gdp_reader_api.py` | copied; rewritten: the import statement at line 9 (`data_platform_lab.serving.gdp_reader` -> `data_platform_pipelines.gdp_resilience.reader`); adapted: FastAPI, from the `serving` extra, is imported in `create_app` instead of at module level, so that the module imports without the extra (`tests/test_package.py`): the query types `Vintage`, `Year`, `Limit` and `Offset` are defined there, unchanged, as local names; `from __future__ import annotations` is dropped, so that FastAPI evaluates the endpoints' annotations in that scope; and the return annotation `"FastAPI"` names a `TYPE_CHECKING` import. The routes, responses and errors are the lab's (`tests/test_lab_compatibility_gdp_serving.py`). Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/reader_cli.py` | `python/src/data_platform_lab/serving/gdp_reader_cli.py` | copied; rewritten: the import statements at lines 9-10, 38, 53 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`; `data_platform_lab.serving.gdp_reader` -> `data_platform_pipelines.gdp_resilience.reader`; `data_platform_lab.serving.gdp_reader_api` -> `data_platform_pipelines.gdp_resilience.reader_api`; `data_platform_lab.orchestration.gdp_deploy` -> `data_platform_pipelines.gdp_resilience.deploy`); adapted: `import fastapi` joins `import uvicorn` before the reader API is imported, with a comment, so that a missing `serving` extra is still refused with the lab's message before serving, as it was when the lab's `gdp_reader_api` imported FastAPI at import time. Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/deploy.py` | `python/src/data_platform_lab/orchestration/gdp_deploy.py` | copied; rewritten: the import statements at lines 18-19, 24-25, 31, 43-44 (`data_platform_lab.curation.gdp_gold` -> `data_platform_pipelines.gdp_resilience.gold`; `data_platform_lab.curation.gdp_silver` -> `data_platform_pipelines.gdp_resilience.silver`; `data_platform_lab.curation.gdp_silver_decode` -> `data_platform_pipelines.gdp_resilience.decode`; `data_platform_lab.ingestion.gdp_resilience_batch` -> `data_platform_pipelines.gdp_resilience.bronze`; `data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`; `data_platform_lab.serving.gdp_reader` -> `data_platform_pipelines.gdp_resilience.reader`; `data_platform_lab.storage` (names it re-exports) -> `data_platform_connectors.object_storage.local`, `data_platform_connectors.object_storage.s3`). Nothing else changed |
+| `src/data_platform_pipelines/gdp_resilience/deploy_cli.py` | `python/src/data_platform_lab/orchestration/gdp_deploy_cli.py` | copied; rewritten: the import statements at lines 11, 21 (`data_platform_lab.orchestration.gdp_deploy` -> `data_platform_pipelines.gdp_resilience.deploy`; `data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`). Nothing else changed |
+| `tests/test_gdp_postgres.py` | `python/tests/test_gdp_postgres.py` | copied; rewritten: the import statement at line 9 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`). Nothing else changed |
+| `tests/test_gdp_reader.py` | `python/tests/test_gdp_reader.py` | copied; rewritten: the import statements at lines 10-11, 67 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`; `data_platform_lab.serving.gdp_reader` -> `data_platform_pipelines.gdp_resilience.reader`; `data_platform_lab.serving.gdp_reader_api` -> `data_platform_pipelines.gdp_resilience.reader_api`); adapted: a type-only `# type: ignore[misc]` at line 50 lets `mypy --strict` pass (the lab type-checks `src` only). Nothing else changed |
+| `tests/test_gdp_deploy.py` | `python/tests/test_gdp_deploy.py` | copied; rewritten: the import statements at lines 10, 17 (`data_platform_lab.orchestration.gdp_deploy` -> `data_platform_pipelines.gdp_resilience.deploy`; `data_platform_lab.orchestration.gdp_deploy_cli` -> `data_platform_pipelines.gdp_resilience.deploy_cli`); the patch targets at lines 43, 114, 118 (`data_platform_lab.orchestration.gdp_deploy.S3BlobStore.from_boto3` -> `data_platform_pipelines.gdp_resilience.deploy.S3BlobStore.from_boto3`; `data_platform_lab.orchestration.gdp_deploy_cli.preview_sources` -> `data_platform_pipelines.gdp_resilience.deploy_cli.preview_sources`; `data_platform_lab.orchestration.gdp_deploy_cli.prepare_deployment` -> `data_platform_pipelines.gdp_resilience.deploy_cli.prepare_deployment`); adapted: the R2 bucket at lines 37 and 41 is the neutral `example-bucket` instead of the lab's real bucket name. Nothing else changed |
+| `tests/test_gdp_postgres_live.py` | `python/tests/test_gdp_postgres_live.py` | copied; rewritten: the import statements at lines 17, 26, 125 (`data_platform_lab.serving.gdp_postgres` -> `data_platform_pipelines.gdp_resilience.postgres`; `data_platform_lab.serving.gdp_reader` -> `data_platform_pipelines.gdp_resilience.reader`; `data_platform_lab.serving.gdp_reader_api` -> `data_platform_pipelines.gdp_resilience.reader_api`); adapted: the reader scripts are found in `examples/` and the source inventory in `configs/`, both at `parents[1]`, because they and `tests/` are at the repository root here. Opt-in as in the lab (`DPL_GDP_POSTGRES_LIVE=1`), and run by `integration.yml` and `gdp-resilience-ingestion.yml`; its R client branch (`DPL_GDP_TEST_R=1`) needs the lab's `scripts/gdp_reader.R`, which is not copied, so no workflow enables it. Nothing else changed |
+| `.github/workflows/gdp-resilience-ingestion.yml` | `.github/workflows/gdp-resilience-ingestion.yml` | adapted: the lab's `python/` directory is this repository's root, so the `cd python` and `working-directory: python` lines are gone and `--sources` reads `configs/gdp-resilience-sources.json`; the path filters name this repository's files (the `gdp_resilience` and `registry` packages, the dispatcher, the dataset service, the GDP tests, `examples/gdp_reader.py`, `pyproject.toml`, `poetry.lock` and the workflow) and drop the lab's storage, research and R-script paths; the console script is `data-platform-pipelines`, with the same commands; Poetry installs the `serving` and `postgresql` extras (psycopg is a base dependency of the lab); the R client install and `DPL_GDP_TEST_R` are dropped, since `scripts/gdp_reader.R` is not copied; and the last step runs `tests/test_gdp_deploy.py` only, without the second database and the `DPL_GDP_DEPLOY_*` settings that `test_gdp_deploy_live.py` and `test_research_catalog.py` need (P6-9). The triggers, `permissions: contents: read`, the PostgreSQL service, the pinned public registry checkouts, Python 3.12, the checks, the artifacts and the action versions are the lab's |
+| `examples/gdp_reader.py` | `scripts/gdp_reader.py` | copied byte-for-byte |
+| `examples/ons_pay_reader.py` | `scripts/ons_pay_reader.py` | copied byte-for-byte |
+| `examples/research_data.R` | `scripts/research_data.R` | copied byte-for-byte; `research_data.R` keeps the lab's default executable `data-platform-lab`, whose `research-data` command moves with the research catalogue (P6-9) |
+| `tests/test_lab_compatibility_gdp_serving.py` | - | new: the publication plan, the schema statements and digest, the SQL and COPY rows that publication, verification and schema initialisation issue (to a recording stand-in connection, no database), the reader's pages, refusals and JSON, the API's responses through FastAPI's test client, the deployment's plan, preparation and publication receipts with a local store and HTTPS blocked, and the reports and refusals of the three commands, compared with values frozen by running the same scenario code on the lab at the source commit. Its Gold input is built with `tests/test_lab_compatibility_gdp.py`'s scenario helpers |
+| - | `python/tests/test_gdp_deploy_live.py` | not copied: it imports `data_platform_lab.research.cli`, which moves to `data-platform-lakehouse`, so it stays in the lab until P6-9 |
+| `src/data_platform_pipelines/cli/main.py`, `tests/test_dependency_boundary.py`, `.github/workflows/ci.yml`, `.github/workflows/integration.yml`, `README.md`, `CHANGELOG.md` | - | new in P6-0; this pull request fills its sections: the `gdp-resilience-postgres`, `gdp-resilience-serve` and `gdp-resilience-deploy` commands; psycopg paired with `gdp_resilience.postgres`, `postgres_cli`, `reader` and `deploy`, DuckDB with `gdp_resilience.postgres` (which loads it to read Gold), FastAPI with `reader_api` and `reader_cli`, and uvicorn with `reader_cli`; the wheel check of the schema digest, the three commands' refusals and FastAPI's lazy loading; the PostgreSQL service and the steps that rebuild the GDP evidence and run `tests/test_gdp_postgres_live.py`; and the module and extra tables |
 
 ## P6-4 ONS refresh and monitoring
 
@@ -266,5 +284,111 @@ section, "the source commit" is `41d96ff`, and line numbers are that commit's. N
 
 ## P6-D Docs
 
+These documents were copied from the lab at
+[`41d96ff`](https://github.com/DiogoRibeiro7/data-platform-lab/tree/41d96ffee3c3b6e59334e2a74820c529ff53e0eb)
+(`41d96ffee3c3b6e59334e2a74820c529ff53e0eb`), the commit P6-4 and P6-5a copied, not at the
+source commit above; in this section, "the source commit" is `41d96ff`. They are the pages that
+describe the pipelines moving here:
+ONS pay, GDP resilience, registry ingestion, the economic dashboard and the PostgreSQL dataset
+service, the research proposals that the registry-ingestion recipes implement (in
+`docs/proposals/`), and the ONS pay examples. `tools/extract.py` copies code, so a script made
+these copies. For a page, **copied** means the lab's page with these changes and no others:
+
+- a first line, `> Copied from data-platform-lab at 41d96ff (docs/<name>.md).`, that names its
+  path in the lab;
+- on the 17 pages that run a command that this package's dispatcher has, a one-line note under
+  the title that names those commands. The command lines stay the lab's (`data-platform-lab
+  <command>`, `poetry run data-platform-lab <command>`): `data-platform-pipelines` installs the
+  same command names;
+- links: a link to a page copied here stays relative (25 links between the proposals and the
+  other pages now go through `proposals/` or `../`); a link to a lab file that is here points to
+  it (`configs/gdp-resilience-sources.json`, and `ons_pay_quality.sql` now in
+  `src/data_platform_pipelines/ons_pay/sql/`); every other link to a lab page or file (30) is
+  pinned to the lab at `41d96ff`. Among those are files that later pull requests move here: the
+  GDP and ONS reader scripts (P6-3) and the two ONS alert configuration examples in `configs/`
+  (P6-6);
+- the neutralisations its row lists: bucket names become `example-bucket` and
+  `example-mirror-bucket`; GitHub Actions run and artifact links are removed, and run numbers
+  with them, with a note that the evidence is kept in the operator's private cutover ledger; a
+  SHA-256 that identifies a real file or artifact and that no committed lab test fixture or
+  configuration at `41d96ff` contains becomes `<sha256>`.
+
+Methodology, numbers and prose are otherwise the lab's, including code spans that name lab paths
+and modules. The three files in `docs/examples/` are the lab's bytes; `[files.P6-6]` of
+[`tools/module_map.toml`](tools/module_map.toml) lists them too, and `extract.py files` accepts a
+target whose content is identical. The lab keeps its pages until its cleanup phase.
+
 | File here | Original path at the source commit | Treatment |
 |---|---|---|
+| `docs/ons-pay-alert-comparison-gates.md` | `docs/ons-pay-alert-comparison-gates.md` | copied |
+| `docs/ons-pay-alert-policy-comparison.md` | `docs/ons-pay-alert-policy-comparison.md` | copied |
+| `docs/ons-pay-alerting.md` | `docs/ons-pay-alerting.md` | copied |
+| `docs/ons-pay-analytics.md` | `docs/ons-pay-analytics.md` | copied |
+| `docs/ons-pay-history-alerting.md` | `docs/ons-pay-history-alerting.md` | copied |
+| `docs/ons-pay-history-replay.md` | `docs/ons-pay-history-replay.md` | copied |
+| `docs/ons-pay-job-status.md` | `docs/ons-pay-job-status.md` | copied |
+| `docs/ons-pay-load-verification.md` | `docs/ons-pay-load-verification.md` | copied |
+| `docs/ons-pay-monitoring.md` | `docs/ons-pay-monitoring.md` | copied |
+| `docs/ons-pay-offline-transform.md` | `docs/ons-pay-offline-transform.md` | copied |
+| `docs/ons-pay-portable-publishing.md` | `docs/ons-pay-portable-publishing.md` | copied |
+| `docs/ons-pay-postgres-research.md` | `docs/ons-pay-postgres-research.md` | copied; the ONS source file's SHA-256 (twice) replaced with `<sha256>`; the reader script's link and its two relative command paths point to `examples/ons_pay_reader.py`, where P6-3 moved it |
+| `docs/ons-pay-postgres-workflow.md` | `docs/ons-pay-postgres-workflow.md` | copied; five SHA-256 values replaced with `<sha256>`: the ONS source file's, and the source-plan and observed sink fingerprints of the two Gold tables |
+| `docs/ons-pay-publishing-demo.md` | `docs/ons-pay-publishing-demo.md` | copied |
+| `docs/ons-pay-publishing-readiness.md` | `docs/ons-pay-publishing-readiness.md` | copied; nine GitHub Actions run and artifact links removed (link texts kept), with a note that their run evidence is kept in the operator's private cutover ledger |
+| `docs/ons-pay-publishing-release-notes.md` | `docs/ons-pay-publishing-release-notes.md` | copied |
+| `docs/ons-pay-refresh-jobs.md` | `docs/ons-pay-refresh-jobs.md` | copied |
+| `docs/ons-pay-refresh.md` | `docs/ons-pay-refresh.md` | copied |
+| `docs/ons-pay-release-comparison.md` | `docs/ons-pay-release-comparison.md` | copied |
+| `docs/ons-pay-release-health-history.md` | `docs/ons-pay-release-health-history.md` | copied |
+| `docs/ons-pay-release-health.md` | `docs/ons-pay-release-health.md` | copied |
+| `docs/ons-pay-release-lifecycle.md` | `docs/ons-pay-release-lifecycle.md` | copied |
+| `docs/ons-pay-s3-storage.md` | `docs/ons-pay-s3-storage.md` | copied |
+| `docs/ons-pay-serving.md` | `docs/ons-pay-serving.md` | copied |
+| `docs/gdp-resilience-deployment.md` | `docs/gdp-resilience-deployment.md` | copied; the PR #119 integration run's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-gold.md` | `docs/gdp-resilience-gold.md` | copied; the Silver run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-ingestion.md` | `docs/gdp-resilience-ingestion.md` | copied |
+| `docs/gdp-resilience-postgres.md` | `docs/gdp-resilience-postgres.md` | copied; the Gold integration run's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/gdp-resilience-reader.md` | `docs/gdp-resilience-reader.md` | copied; the publication proof's GitHub Actions run link removed (link text kept), with a note that its evidence is kept in the operator's private cutover ledger; the reader script's link and its two command paths point to `examples/gdp_reader.py`, where P6-3 moved it |
+| `docs/gdp-resilience-silver.md` | `docs/gdp-resilience-silver.md` | copied; the Bronze replay run's GitHub Actions run link and run number removed, with a note that its evidence is kept in the operator's private cutover ledger |
+| `docs/registry-ingestion.md` | `docs/registry-ingestion.md` | copied; bucket names: the curated archive's (twice) -> `example-bucket`, the registry mirror's -> `example-mirror-bucket` |
+| `docs/registry-handoff-ingestion.md` | `docs/registry-handoff-ingestion.md` | copied |
+| `docs/raw-registry-mirror.md` | `docs/raw-registry-mirror.md` | copied; the registry mirror's bucket name -> `example-mirror-bucket` |
+| `docs/raw-mirror-inventory.md` | `docs/raw-mirror-inventory.md` | copied |
+| `docs/economic-dashboard-handoff.md` | `docs/economic-dashboard-handoff.md` | copied |
+| `docs/economic-dashboard-refresh.md` | `docs/economic-dashboard-refresh.md` | copied |
+| `docs/persistent-postgres-datasets.md` | `docs/persistent-postgres-datasets.md` | copied |
+| `docs/proposals/debt-adjustment-incidence-panel-proposal.md` | `docs/debt-adjustment-incidence-panel-proposal.md` | copied |
+| `docs/proposals/detroit-berlin-techno-heritage-proposal.md` | `docs/detroit-berlin-techno-heritage-proposal.md` | copied |
+| `docs/proposals/eu-engel-basic-needs-proposal.md` | `docs/eu-engel-basic-needs-proposal.md` | copied |
+| `docs/proposals/eu-funds-absorption-panel-proposal.md` | `docs/eu-funds-absorption-panel-proposal.md` | copied |
+| `docs/proposals/eu-government-finance-panel-proposal.md` | `docs/eu-government-finance-panel-proposal.md` | copied |
+| `docs/proposals/eu-wages-house-prices-proposal.md` | `docs/eu-wages-house-prices-proposal.md` | copied |
+| `docs/proposals/europe-pay-productivity-panel-proposal.md` | `docs/europe-pay-productivity-panel-proposal.md` | copied |
+| `docs/proposals/europe-quality-of-life-proposal.md` | `docs/europe-quality-of-life-proposal.md` | copied |
+| `docs/proposals/european-football-club-control-proposal.md` | `docs/european-football-club-control-proposal.md` | copied |
+| `docs/proposals/house-techno-origins-proposal.md` | `docs/house-techno-origins-proposal.md` | copied |
+| `docs/proposals/household-wealth-debt-panel-proposal.md` | `docs/household-wealth-debt-panel-proposal.md` | copied |
+| `docs/proposals/ibiza-tourism-clubs-history-proposal.md` | `docs/ibiza-tourism-clubs-history-proposal.md` | copied |
+| `docs/proposals/ine-rents-registry-proposal.md` | `docs/ine-rents-registry-proposal.md` | copied; the candidate file's SHA-256 (twice) replaced with `<sha256>`, after which `ruff format` (which formats the Python blocks of Markdown files) joined the shortened `assert` expression onto one line |
+| `docs/proposals/llm-political-reference-proposal.md` | `docs/llm-political-reference-proposal.md` | copied; the CHES file's SHA-256 replaced with `<sha256>` |
+| `docs/proposals/new-york-dance-clubs-proposal.md` | `docs/new-york-dance-clubs-proposal.md` | copied |
+| `docs/proposals/oecd-health-systems-panel-proposal.md` | `docs/oecd-health-systems-panel-proposal.md` | copied |
+| `docs/proposals/portugal-electronic-music-1990s-proposal.md` | `docs/portugal-electronic-music-1990s-proposal.md` | copied |
+| `docs/proposals/portugal-gdp-population-revision-proposal.md` | `docs/portugal-gdp-population-revision-proposal.md` | copied |
+| `docs/proposals/portugal-public-contracts-panel-proposal.md` | `docs/portugal-public-contracts-panel-proposal.md` | copied |
+| `docs/proposals/postwar-settlement-panel-proposal.md` | `docs/postwar-settlement-panel-proposal.md` | copied |
+| `docs/proposals/rdatasets-glmm-benchmarks-proposal.md` | `docs/rdatasets-glmm-benchmarks-proposal.md` | copied |
+| `docs/proposals/san-francisco-dance-floor-proposal.md` | `docs/san-francisco-dance-floor-proposal.md` | copied |
+| `docs/proposals/sec-edgar-buyback-events-proposal.md` | `docs/sec-edgar-buyback-events-proposal.md` | copied |
+| `docs/proposals/skab-pump-testbed-proposal.md` | `docs/skab-pump-testbed-proposal.md` | copied |
+| `docs/proposals/snap-arxiv-citation-networks-proposal.md` | `docs/snap-arxiv-citation-networks-proposal.md` | copied |
+| `docs/proposals/sp500-buybacks-ceo-pay-proposal.md` | `docs/sp500-buybacks-ceo-pay-proposal.md` | copied |
+| `docs/proposals/spending-line-multipliers-panel-proposal.md` | `docs/spending-line-multipliers-panel-proposal.md` | copied |
+| `docs/proposals/sports-franchise-relocation-proposal.md` | `docs/sports-franchise-relocation-proposal.md` | copied |
+| `docs/proposals/structural-break-benchmark-proposal.md` | `docs/structural-break-benchmark-proposal.md` | copied |
+| `docs/proposals/uci-feature-selection-benchmarks-proposal.md` | `docs/uci-feature-selection-benchmarks-proposal.md` | copied |
+| `docs/proposals/us-germany-gdp-gap-proposal.md` | `docs/us-germany-gdp-gap-proposal.md` | copied |
+| `docs/examples/ons-pay-alert-rules.json` | `docs/examples/ons-pay-alert-rules.json` | copied byte-for-byte |
+| `docs/examples/ons-pay-health-dashboard.json` | `docs/examples/ons-pay-health-dashboard.json` | copied byte-for-byte |
+| `docs/examples/ons-pay-ops.crontab.example` | `docs/examples/ons-pay-ops.crontab.example` | copied byte-for-byte |
+| `README.md`, `CHANGELOG.md` | - | new in P6-0; this pull request adds the README's Documentation section and fills its CHANGELOG section |

@@ -62,6 +62,115 @@ jobs:
       # P6-2 GDP data path
 
       # P6-3 GDP serving and deploy
+      # tests/test_gdp_postgres_live.py publishes the Gold vintage of a real run, so these steps
+      # first rebuild the Bronze, Silver and Gold evidence the way gdp-resilience-ingestion.yml
+      # does, from the same pinned public registry commits (its checks are not repeated here). The
+      # registry producer needs Python 3.12; it gets its own interpreter, and the job keeps 3.11.
+      - name: "P6-3: Python for the registry producer"
+        id: gdp-registry-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          update-environment: false
+
+      - name: "P6-3: World Bank registry commit"
+        uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: ce3cc0995411c124534408e2086772275ee2c7c8
+          path: _registry_world_bank
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            datasets/world-bank-wdi-gdp-resilience-2026-11-26
+            datasets/world-bank-cwon-2024-gdp-resilience-2026-11-26
+
+      - name: "P6-3: Eurostat A10 registry commit"
+        uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: 6911646f783bad0475e5942b1e043169e4e5cb02
+          path: _registry_a10
+          persist-credentials: false
+          sparse-checkout: datasets/eurostat-services-energy-time
+
+      - name: "P6-3: Eurostat A64 registry commit"
+        uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: 61f630990532bd6bcf6793621d6646d50be23d5c
+          path: _registry_a64
+          persist-credentials: false
+          sparse-checkout: datasets/eurostat-services-relative-prices
+
+      - name: "P6-3: GDP Bronze, Silver and Gold evidence"
+        shell: bash
+        env:
+          REGISTRY_PYTHON: ${{ steps.gdp-registry-python.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          "$REGISTRY_PYTHON" -m venv "$RUNNER_TEMP/registry-env"
+          "$RUNNER_TEMP/registry-env/bin/python" -m pip install -e _registry_world_bank
+          evidence="$RUNNER_TEMP/gdp-resilience-evidence"
+          store="$RUNNER_TEMP/gdp-resilience-store"
+          curated="$RUNNER_TEMP/gdp-resilience-curated"
+          mkdir -p "$evidence/handoffs"
+          handoff() {
+            local checkout="$1" slug="$2" commit="$3"
+            "$RUNNER_TEMP/registry-env/bin/data-registry" --root "$checkout" handoff "$slug" \
+              --commit "$commit" --verify-local --verify-checkout --json \
+              > "$evidence/handoffs/$slug.json"
+          }
+          handoff _registry_world_bank world-bank-wdi-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          handoff _registry_world_bank world-bank-cwon-2024-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          handoff _registry_a10 eurostat-services-energy-time 6911646f783bad0475e5942b1e043169e4e5cb02
+          handoff _registry_a64 eurostat-services-relative-prices 61f630990532bd6bcf6793621d6646d50be23d5c
+          common=(--sources configs/gdp-resilience-sources.json --handoff-dir "$evidence/handoffs")
+          batch=(gdp-resilience-ingest "${common[@]}" --root "$store" --receipt-dir "$evidence/receipts")
+          poetry run data-platform-pipelines "${batch[@]}" --apply > "$evidence/first.json"
+          poetry run data-platform-pipelines "${batch[@]}" --apply > "$evidence/replay.json"
+          silver=(
+            gdp-resilience-silver "${common[@]}" --bronze-summary "$evidence/replay.json"
+            --receipt-dir "$evidence/receipts" --root "$store" --output-root "$curated"
+          )
+          poetry run data-platform-pipelines "${silver[@]}" --apply > "$evidence/silver-first.json"
+          poetry run data-platform-pipelines "${silver[@]}" --apply > "$evidence/silver-replay.json"
+          cp -r "$curated/manifests" "$evidence/silver-receipts"
+          receipt="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["receipt_path"])' "$evidence/silver-replay.json")"
+          gold=(
+            gdp-resilience-gold "${common[@]}" --silver-receipt "$receipt"
+            --silver-root "$curated/silver" --output-root "$RUNNER_TEMP/gdp-resilience-gold"
+          )
+          poetry run data-platform-pipelines "${gold[@]}" --apply > "$evidence/gold-first.json"
+          poetry run data-platform-pipelines "${gold[@]}" --apply > "$evidence/gold-replay.json"
+          cp -r "$RUNNER_TEMP/gdp-resilience-gold/manifests" "$evidence/gold-receipts"
+
+      - name: "P6-3: GDP PostgreSQL publication and read-back (test_gdp_postgres_live)"
+        shell: bash
+        env:
+          DPL_GDP_POSTGRES_LIVE: "1"
+          DPL_GDP_TEST_ADMIN_DSN: postgresql://pipelines:pipelines@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_WRITER_DSN: postgresql://gdp_ci_writer:pipelines@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_READER_DSN: postgresql://gdp_ci_reader:pipelines@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_EVIDENCE: ${{ runner.temp }}/gdp-resilience-evidence
+          DPL_GDP_TEST_SILVER_ROOT: ${{ runner.temp }}/gdp-resilience-curated/silver
+          DPL_GDP_TEST_GOLD_ROOT: ${{ runner.temp }}/gdp-resilience-gold/gold
+        run: |
+          set -euo pipefail
+          # The test's own database and logins in the service container; the test refuses any
+          # database but dpl_gdp_ci on a loopback host.
+          poetry run python - <<'PY'
+          import psycopg
+
+          service = "postgresql://pipelines:pipelines@127.0.0.1:5432/pipelines"
+          with psycopg.connect(service, autocommit=True) as conn:
+              conn.execute("CREATE DATABASE dpl_gdp_ci")
+              conn.execute("CREATE ROLE dpl_curated_writer NOLOGIN")
+              conn.execute("CREATE ROLE dpl_curated_reader NOLOGIN")
+              conn.execute("CREATE ROLE gdp_ci_writer LOGIN PASSWORD 'pipelines' IN ROLE dpl_curated_writer")
+              conn.execute("CREATE ROLE gdp_ci_reader LOGIN PASSWORD 'pipelines' IN ROLE dpl_curated_reader")
+          PY
+          poetry run pytest -q tests/test_gdp_postgres_live.py
 
       # P6-4 ONS refresh and monitoring
       - name: Start a disposable Garage S3 service

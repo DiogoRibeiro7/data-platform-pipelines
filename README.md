@@ -61,6 +61,14 @@ has not arrived yet.
 | `data_platform_pipelines.gdp_resilience.gold_cli` | `gdp-resilience-gold` |
 | `configs/gdp-resilience-sources.json` | the reviewed source inventory: each snapshot's registry commit and every object's path, SHA-256 and size |
 | **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
+| `data_platform_pipelines.gdp_resilience.postgres` | bind a Gold receipt to the source pins and its exact Silver receipt, verify every Gold file, type and row before connecting, and publish the vintage's four tables into the versioned `dpl_gdp_v1` schema in one transaction, or verify them without changing an accepted vintage; the schema and its grants have a fixed digest |
+| `data_platform_pipelines.gdp_resilience.postgres_cli` | `gdp-resilience-postgres`: a local preview, and `init-schema`, `apply` and `verify` on an explicit `local-*` or `neon-dev-*` target, each with its own admin, writer or reader DSN |
+| `data_platform_pipelines.gdp_resilience.reader` | read one explicitly selected, locally verified Gold vintage through a read-only PostgreSQL snapshot, reconciling the whole selected table before each page |
+| `data_platform_pipelines.gdp_resilience.reader_api` | the loopback research API over that reader, which `create_app` builds with FastAPI |
+| `data_platform_pipelines.gdp_resilience.reader_cli` | `gdp-resilience-serve`: serve one exact vintage on 127.0.0.1 with the dedicated reader DSN |
+| `data_platform_pipelines.gdp_resilience.deploy` | the operator-controlled deployment: a metadata-only plan; local preparation of Bronze (in a local store or a reviewed private R2 bucket), Silver and Gold, with a receipt; then schema initialisation, publication and independent read-back on a reviewed database target |
+| `data_platform_pipelines.gdp_resilience.deploy_cli` | `gdp-resilience-deploy`, one approved stage at a time: `plan`, `prepare`, `preview`, `init-schema`, `publish`, `verify` |
+| `examples/gdp_reader.py`, `examples/ons_pay_reader.py`, `examples/research_data.R` | the lab's standalone reader clients (Python standard library, and R), which the live tests run against the loopback APIs and the research data command |
 | **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
 | `data_platform_pipelines.ons_pay.curation` | model one verified ONS pay snapshot, from its registry ingestion receipt, as audited, immutable Silver and Gold Parquet; the SQL is `ons_pay/sql/` |
 | `data_platform_pipelines.ons_pay.curation_cli` | `ons-pay-curate` |
@@ -139,6 +147,10 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `gdp_resilience.silver`, `gdp_resilience.gold`, `gdp_resilience.silver_cli` and `gdp_resilience.gold_cli` (`--apply`) | `analytics` |
 | `gdp_resilience.bronze`, `gdp_resilience.silver_cli` (`--backend s3`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-3 GDP serving and deploy** | |
+| `gdp_resilience.postgres` (`load_gold`), `gdp_resilience.postgres_cli` (`apply`, `verify`) and `gdp_resilience.deploy_cli` (`prepare`, `preview`, `publish`, `verify`) | `analytics` |
+| `gdp_resilience.postgres`, `gdp_resilience.reader` and `gdp_resilience.deploy`, and the commands that connect: `gdp-resilience-postgres` (`init-schema`, `apply`, `verify`) and `gdp-resilience-deploy` (`init-schema`, `publish`, `verify`) | `postgresql` |
+| `gdp_resilience.reader_api`, `gdp_resilience.reader_cli` | `serving`, which also installs the DuckDB that the reader's Gold check needs |
+| `gdp_resilience.deploy`, `gdp_resilience.deploy_cli` (`prepare --backend r2`) | `s3`, through connectors' `S3BlobStore` |
 | **P6-4 ONS refresh and monitoring** | |
 | `ons_pay.curation`, `ons_pay.curation_cli`; `ons_pay.refresh`, `ons_pay.refresh_cli` and `ons_pay.transform`, `ons_pay.transform_cli`, except previews (`--dry-run`) and load-only runs | `analytics` or `serving` (DuckDB) |
 | `ons_pay.catalog` (queries and table checks), `ons_pay.monitoring.monitor`, `ons_pay.monitoring.monitor_cli` | `analytics` or `serving` (DuckDB) |
@@ -220,6 +232,24 @@ line compared verbatim), a verdict recomputed from the source and the map alone,
 lab's name left in a docstring or string, a module imported that has not moved yet) and the rows
 to paste into PROVENANCE.md. Run `diff` again after Ruff has sorted the imports: the verdict
 still holds. Each extraction pull request's description includes that diff.
+
+## Documentation
+
+The pipeline documents in [`docs/`](docs) are copied from `data-platform-lab` at `41d96ff`, with
+deployment identifiers neutralised and links to the lab pinned to that commit;
+[PROVENANCE.md](PROVENANCE.md#p6-d-docs) lists each one and what changed. Their command lines are
+the lab's (`data-platform-lab <command>`); `data-platform-pipelines` has the same command names,
+and a note under each page's title names those it has.
+
+| Group | Documents |
+|---|---|
+| Registry ingestion | [canonical registry ingestion](docs/registry-handoff-ingestion.md), [registry ingestion to R2](docs/registry-ingestion.md), [raw registry files from R2](docs/raw-registry-mirror.md), [registry and mirror reconciliation](docs/raw-mirror-inventory.md) |
+| GDP resilience | [Bronze ingestion](docs/gdp-resilience-ingestion.md), [Silver](docs/gdp-resilience-silver.md), [Gold](docs/gdp-resilience-gold.md), [PostgreSQL publication](docs/gdp-resilience-postgres.md), [research reader](docs/gdp-resilience-reader.md), [deployment](docs/gdp-resilience-deployment.md) |
+| ONS pay: data path | [curated tables](docs/ons-pay-analytics.md), [refresh and backfill](docs/ons-pay-refresh.md), [saved refresh jobs](docs/ons-pay-refresh-jobs.md), [job status](docs/ons-pay-job-status.md), [S3 raw storage](docs/ons-pay-s3-storage.md), [load verification](docs/ons-pay-load-verification.md), [offline transform](docs/ons-pay-offline-transform.md) |
+| ONS pay: publication and serving | [portable publishing](docs/ons-pay-portable-publishing.md), [PostgreSQL workflow](docs/ons-pay-postgres-workflow.md), [PostgreSQL research clients](docs/ons-pay-postgres-research.md), [persistent PostgreSQL datasets](docs/persistent-postgres-datasets.md), [serving API](docs/ons-pay-serving.md), [local demo](docs/ons-pay-publishing-demo.md), [release readiness](docs/ons-pay-publishing-readiness.md), [release notes](docs/ons-pay-publishing-release-notes.md) |
+| ONS pay: releases, monitoring and alerting | [release lifecycle](docs/ons-pay-release-lifecycle.md), [release comparison](docs/ons-pay-release-comparison.md), [release health](docs/ons-pay-release-health.md), [release-health history](docs/ons-pay-release-health-history.md), [monitoring](docs/ons-pay-monitoring.md), [Prometheus and Grafana](docs/ons-pay-alerting.md), [history-based alerts](docs/ons-pay-history-alerting.md), [policy replay](docs/ons-pay-history-replay.md), [policy comparison](docs/ons-pay-alert-policy-comparison.md), [policy gates](docs/ons-pay-alert-comparison-gates.md), and the examples in [`docs/examples/`](docs/examples) |
+| Economic dashboard | [integration](docs/economic-dashboard-handoff.md), [central refresh pilot](docs/economic-dashboard-refresh.md) |
+| Research proposals | [`docs/proposals/`](docs/proposals): the design notes of the registry-ingestion recipes, one per dataset (31) |
 
 ## Installation
 

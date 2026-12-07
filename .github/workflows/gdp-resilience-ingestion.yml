@@ -1,0 +1,434 @@
+name: GDP resilience Bronze ingestion
+
+on:
+  pull_request:
+    paths:
+      - "configs/gdp-resilience-sources.json"
+      - "src/data_platform_pipelines/registry/**"
+      - "src/data_platform_pipelines/gdp_resilience/**"
+      - "src/data_platform_pipelines/cli/main.py"
+      - "tests/test_gdp_resilience_batch.py"
+      - "tests/test_gdp_silver.py"
+      - "tests/test_gdp_gold.py"
+      - "src/data_platform_pipelines/serving/postgres_service.py"
+      - "tests/test_gdp_postgres*.py"
+      - "tests/test_gdp_reader.py"
+      - "tests/test_gdp_deploy*.py"
+      - "examples/gdp_reader.py"
+      - "pyproject.toml"
+      - "poetry.lock"
+      - ".github/workflows/gdp-resilience-ingestion.yml"
+  push:
+    branches: [main]
+    paths:
+      - "configs/gdp-resilience-sources.json"
+      - "src/data_platform_pipelines/registry/**"
+      - "src/data_platform_pipelines/gdp_resilience/**"
+      - "src/data_platform_pipelines/cli/main.py"
+      - "tests/test_gdp_resilience_batch.py"
+      - "tests/test_gdp_silver.py"
+      - "tests/test_gdp_gold.py"
+      - "src/data_platform_pipelines/serving/postgres_service.py"
+      - "tests/test_gdp_postgres*.py"
+      - "tests/test_gdp_reader.py"
+      - "tests/test_gdp_deploy*.py"
+      - "examples/gdp_reader.py"
+      - "pyproject.toml"
+      - "poetry.lock"
+      - ".github/workflows/gdp-resilience-ingestion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_DB: dpl_gdp_ci
+          POSTGRES_USER: gdp_ci_admin
+          POSTGRES_PASSWORD: gdp_ci_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gdp_ci_admin -d dpl_gdp_ci"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: ce3cc0995411c124534408e2086772275ee2c7c8
+          path: _registry_world_bank
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            datasets/world-bank-wdi-gdp-resilience-2026-11-26
+            datasets/world-bank-cwon-2024-gdp-resilience-2026-11-26
+      - uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: 6911646f783bad0475e5942b1e043169e4e5cb02
+          path: _registry_a10
+          persist-credentials: false
+          sparse-checkout: datasets/eurostat-services-energy-time
+      - uses: actions/checkout@v4
+        with:
+          repository: DiogoRibeiro7/data
+          ref: 61f630990532bd6bcf6793621d6646d50be23d5c
+          path: _registry_a64
+          persist-credentials: false
+          sparse-checkout: datasets/eurostat-services-relative-prices
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned registry producer and locked platform runtime
+        run: |
+          python -m venv "$RUNNER_TEMP/registry-env"
+          "$RUNNER_TEMP/registry-env/bin/python" -m pip install -e _registry_world_bank
+          pipx install poetry==2.5.1
+          poetry check --lock
+          poetry sync --no-interaction --extras "serving postgresql"
+          git diff --exit-code -- poetry.lock
+      - name: Generate the four trusted handoffs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gdp-resilience-evidence/handoffs"
+          handoff() {
+            local checkout="$1" slug="$2" commit="$3"
+            "$RUNNER_TEMP/registry-env/bin/data-registry" --root "$checkout" handoff "$slug" \
+              --commit "$commit" --verify-local --verify-checkout --json \
+              > "$RUNNER_TEMP/gdp-resilience-evidence/handoffs/$slug.json"
+          }
+          handoff _registry_world_bank world-bank-wdi-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          handoff _registry_world_bank world-bank-cwon-2024-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          handoff _registry_a10 eurostat-services-energy-time 6911646f783bad0475e5942b1e043169e4e5cb02
+          handoff _registry_a64 eurostat-services-relative-prices 61f630990532bd6bcf6793621d6646d50be23d5c
+      - name: Run unit tests, preview, ingest and replay all 53 objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          poetry run pytest -q tests/test_gdp_resilience_batch.py
+          evidence="$RUNNER_TEMP/gdp-resilience-evidence"
+          batch=(
+            gdp-resilience-ingest
+            --sources configs/gdp-resilience-sources.json
+            --handoff-dir "$evidence/handoffs"
+            --root "$RUNNER_TEMP/gdp-resilience-store"
+            --receipt-dir "$evidence/receipts"
+          )
+          poetry run data-platform-pipelines "${batch[@]}" > "$evidence/preview.json"
+          test ! -e "$RUNNER_TEMP/gdp-resilience-store"
+          test ! -e "$evidence/receipts"
+          poetry run data-platform-pipelines "${batch[@]}" --apply > "$evidence/first.json"
+          poetry run data-platform-pipelines "${batch[@]}" --apply > "$evidence/replay.json"
+          python - "$evidence" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          evidence = Path(sys.argv[1])
+          first = json.loads((evidence / "first.json").read_text())["datasets"]
+          replay = json.loads((evidence / "replay.json").read_text())["datasets"]
+          expected = [25, 16, 7, 5]
+          assert len(first) == len(replay) == 4
+          for before, after, count in zip(first, replay, expected, strict=True):
+              assert before["dataset_id"] == after["dataset_id"]
+              assert before["files_published"] == count and before["files_reused"] == 0
+              assert after["files_published"] == 0 and after["files_reused"] == count
+              assert before["manifest_sha256"] == after["manifest_sha256"]
+              receipt = json.loads(Path(after["receipt_path"]).read_text())
+              assert receipt["status"] == "success"
+              assert receipt["fetch_statistics"]["downloaded_bytes"] == 0
+              assert receipt["fetch_statistics"]["cached_objects"] == count
+              assert all(obj["source_transport"] == "verified_store" for obj in receipt["objects"])
+          assert sum(row["bytes_verified"] for row in first) == 8_518_600
+          assert sum(row["bytes_verified"] for row in replay) == 8_518_600
+          assert len(list((evidence / "receipts").glob("*.json"))) == 8
+          print("53 verified objects; zero replay downloads or writes.")
+          PY
+      - name: Independently verify stored objects against the trusted registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/gdp-resilience-evidence"
+          verify() {
+            local checkout="$1" slug="$2" commit="$3"
+            "$RUNNER_TEMP/registry-env/bin/data-registry" --root "$checkout" verify-handoff \
+              --manifest "$evidence/handoffs/$slug.json" \
+              --storage-root "$RUNNER_TEMP/gdp-resilience-store" \
+              --commit "$commit" --repository DiogoRibeiro7/data --dataset-id "$slug" \
+              --trusted-checkout "$checkout" --json > "$evidence/verified-$slug.json"
+          }
+          verify _registry_world_bank world-bank-wdi-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          verify _registry_world_bank world-bank-cwon-2024-gdp-resilience-2026-11-26 ce3cc0995411c124534408e2086772275ee2c7c8
+          verify _registry_a10 eurostat-services-energy-time 6911646f783bad0475e5942b1e043169e4e5cb02
+          verify _registry_a64 eurostat-services-relative-prices 61f630990532bd6bcf6793621d6646d50be23d5c
+      - name: Materialize Silver from verified Bronze, then replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          poetry run pytest -q tests/test_gdp_silver.py
+          evidence="$RUNNER_TEMP/gdp-resilience-evidence"
+          output="$RUNNER_TEMP/gdp-resilience-curated"
+          silver=(
+            gdp-resilience-silver
+            --sources configs/gdp-resilience-sources.json
+            --handoff-dir "$evidence/handoffs"
+            --bronze-summary "$evidence/replay.json"
+            --receipt-dir "$evidence/receipts"
+            --root "$RUNNER_TEMP/gdp-resilience-store"
+            --output-root "$output"
+          )
+          poetry run data-platform-pipelines "${silver[@]}" > "$evidence/silver-preview.json"
+          test ! -e "$output"
+          poetry run data-platform-pipelines "${silver[@]}" --apply > "$evidence/silver-first.json"
+          poetry run data-platform-pipelines "${silver[@]}" --apply > "$evidence/silver-replay.json"
+          cp -r "$output/manifests" "$evidence/silver-receipts"
+
+      - name: Independently reconcile Silver with source cells and research checks
+        shell: bash
+        run: |
+          poetry run python - "$RUNNER_TEMP/gdp-resilience-evidence" "$RUNNER_TEMP/gdp-resilience-store" <<'PY'
+          import hashlib
+          import json
+          import math
+          import sys
+          from pathlib import Path
+          import duckdb
+
+          evidence, store = map(Path, sys.argv[1:])
+          first = json.loads((evidence / "silver-first.json").read_text())["outputs"]
+          replay = json.loads((evidence / "silver-replay.json").read_text())["outputs"]
+          assert len(first) == len(replay) == 6
+          expected = {
+              "wdi_observations": (8184, 8116, 68, 0),
+              "cwon_observations": (6006, 5821, 3, 182),
+          }
+          counts = {}
+          with duckdb.connect(":memory:") as connection:
+              for before, after in zip(first, replay, strict=True):
+                  assert before["status"] == "published" and after["status"] == "reused"
+                  assert {k: v for k, v in before.items() if k != "status"} == {
+                      k: v for k, v in after.items() if k != "status"
+                  }
+                  path = Path(after["path"])
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == after["sha256"]
+                  table = after["table"]
+                  count = connection.execute(
+                      "SELECT count(*), count(*) FILTER (WHERE presence='observed'), "
+                      "count(*) FILTER (WHERE presence='explicit_null'), "
+                      "count(*) FILTER (WHERE presence='absent') FROM read_parquet(?)",
+                      [str(path)],
+                  ).fetchone()
+                  assert count[0] == after["rows"] == sum(count[1:])
+                  counts[table] = list(count)
+                  if table in expected:
+                      assert count == expected[table]
+                  else:
+                      # Compare every original cube position and value/status, not just totals.
+                      handoff = json.loads(
+                          (evidence / "handoffs" / f"{after['dataset_id']}.json").read_text()
+                      )
+                      source, = [item for item in handoff["objects"]
+                                 if item["source_path"].endswith(f"/{table}.json")]
+                      raw = json.loads((store / source["storage_key"]).read_bytes())
+                      values = raw["value"]
+                      flags = raw.get("status", {})
+                      if isinstance(values, list):
+                          values = {str(i): value for i, value in enumerate(values)}
+                      if isinstance(flags, list):
+                          flags = {str(i): flag for i, flag in enumerate(flags)}
+                      assert count[0] == math.prod(raw["size"])
+                      cells = connection.execute(
+                          "SELECT source_position, value, presence, status_flag "
+                          "FROM read_parquet(?) ORDER BY source_position", [str(path)]
+                      ).fetchall()
+                      for position, (pos, value, presence, flag) in enumerate(cells):
+                          key = str(position)
+                          original = values.get(key)
+                          assert pos == position and flag == flags.get(key)
+                          assert presence == (
+                              "observed" if original is not None else
+                              "explicit_null" if key in values else "absent"
+                          )
+                          assert (value is None and original is None) or (
+                              value is not None and original is not None and
+                              math.isclose(value, original, rel_tol=1e-14, abs_tol=0.0)
+                          )
+
+              # Verify the original manuscript's manufacturing share comparison.
+              a10 = next(row["path"] for row in first if row["table"] == "nama_10_a10")
+              for year, share in ((2000, 19.42), (2024, 16.05)):
+                  actual = connection.execute(
+                      "SELECT 100 * max(value) FILTER (WHERE nace_r2='C') / "
+                      "max(value) FILTER (WHERE nace_r2='TOTAL') FROM read_parquet(?) "
+                      "WHERE geo='EU27_2020' AND year=? AND unit_code='CP_MEUR' AND na_item='B1G'",
+                      [a10, year],
+                  ).fetchone()[0]
+                  assert round(actual, 2) == share
+          (evidence / "silver-coverage.json").write_text(json.dumps(counts, indent=2) + "\n")
+          print("Six verified Silver tables, complete source-cell reconciliation and identical replay.")
+          PY
+
+      - name: Materialize receipt-bound Gold tables and verify replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          poetry run pytest -q tests/test_gdp_gold.py
+          evidence="$RUNNER_TEMP/gdp-resilience-evidence"
+          curated="$RUNNER_TEMP/gdp-resilience-curated"
+          output="$RUNNER_TEMP/gdp-resilience-gold"
+          receipt="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["receipt_path"])' "$evidence/silver-replay.json")"
+          gold=(
+            gdp-resilience-gold
+            --sources configs/gdp-resilience-sources.json
+            --handoff-dir "$evidence/handoffs"
+            --silver-receipt "$receipt"
+            --silver-root "$curated/silver"
+            --output-root "$output"
+          )
+          poetry run data-platform-pipelines "${gold[@]}" > "$evidence/gold-preview.json"
+          test ! -e "$output"
+          poetry run data-platform-pipelines "${gold[@]}" --apply > "$evidence/gold-first.json"
+          poetry run data-platform-pipelines "${gold[@]}" --apply > "$evidence/gold-replay.json"
+          cp -r "$output/manifests" "$evidence/gold-receipts"
+
+      - name: Check Gold coverage, provenance and manuscript anchor values
+        shell: bash
+        run: |
+          poetry run python - "$RUNNER_TEMP/gdp-resilience-evidence" <<'PY'
+          import hashlib
+          import json
+          import math
+          import sys
+          from pathlib import Path
+          import duckdb
+
+          evidence = Path(sys.argv[1])
+          first = json.loads((evidence / "gold-first.json").read_text())
+          replay = json.loads((evidence / "gold-replay.json").read_text())
+          assert first["vintage_sha256"] == replay["vintage_sha256"]
+          counts = {
+              "country_economy_year": 1023,
+              "country_wealth_year": 858,
+              "eurostat_sector_year": 31248,
+              "eurostat_concentration_year": 1736,
+          }
+          paths = {}
+          assert len(first["outputs"]) == len(replay["outputs"]) == len(counts)
+          with duckdb.connect(":memory:") as con:
+              for before, after in zip(first["outputs"], replay["outputs"], strict=True):
+                  assert before["status"] == "published" and after["status"] == "reused"
+                  assert {k: v for k, v in before.items() if k != "status"} == {
+                      k: v for k, v in after.items() if k != "status"
+                  }
+                  table = after["table"]
+                  assert table in counts and table not in paths
+                  path = Path(after["path"])
+                  paths[table] = str(path)
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == after["sha256"]
+                  row = con.execute(
+                      "SELECT count(*), count(*) FILTER (WHERE vintage_sha256 IS DISTINCT FROM ?) "
+                      "FROM read_parquet(?)", [first["vintage_sha256"], str(path)]
+                  ).fetchone()
+                  assert row == (counts[table], 0) and after["rows"] == counts[table]
+              economy = paths["country_economy_year"]
+              nominal, ppp = con.execute(
+                  "SELECT nominal_gdp_usd, gdp_ppp_intl_dollars FROM read_parquet(?) "
+                  "WHERE country_iso3='USA' AND year=2025", [economy]
+              ).fetchone()
+              assert round(nominal / 1e12, 2) == round(ppp / 1e12, 2) == 30.77
+              wealth = paths["country_wealth_year"]
+              greece = con.execute(
+                  "SELECT year, real_gdp_per_capita_2015_usd, real_wealth_pc_chained_2019_usd "
+                  "FROM read_parquet(?) WHERE country_iso3='GRC' AND year IN (1996, 2020) "
+                  "ORDER BY year", [wealth]
+              ).fetchall()
+              assert math.isclose(100 * (greece[1][1] / greece[0][1] - 1), 9.252809544572838)
+              assert math.isclose(100 * (greece[1][2] / greece[0][2] - 1), -16.18371169997197)
+              assert con.execute(
+                  "SELECT count(*) FROM read_parquet(?) WHERE bulgaria_1996_baseline_flag",
+                  [wealth],
+              ).fetchone()[0] == 1
+              sectors = paths["eurostat_sector_year"]
+              for year, share in ((2000, 19.42), (2024, 16.05)):
+                  value = con.execute(
+                      "SELECT gva_share_pct FROM read_parquet(?) WHERE geo='EU27_2020' "
+                      "AND level='a10' AND sector='C' AND year=?", [sectors, year]
+                  ).fetchone()[0]
+                  assert round(value, 2) == share
+              concentration = paths["eurostat_concentration_year"]
+              complete = con.execute(
+                  "SELECT level, count(*) FROM read_parquet(?) WHERE complete_partition "
+                  "GROUP BY level ORDER BY level", [concentration]
+              ).fetchall()
+              assert complete == [("a10", 868), ("a64", 830)]
+              assert con.execute(
+                  "SELECT count(*) FROM read_parquet(?) WHERE NOT complete_partition "
+                  "AND hhi IS NOT NULL", [concentration]
+              ).fetchone()[0] == 0
+          (evidence / "gold-validation.json").write_text(
+              json.dumps({"rows": counts, "vintage_sha256": first["vintage_sha256"],
+                          "complete_partitions": dict(complete)}, indent=2) + "\n"
+          )
+          print("Four immutable Gold tables; source anchors and replay validated.")
+          PY
+
+      - name: Prove atomic PostgreSQL publication and exact read-back
+        shell: bash
+        env:
+          DPL_GDP_POSTGRES_LIVE: "1"
+          DPL_GDP_TEST_ADMIN_DSN: postgresql://gdp_ci_admin:gdp_ci_only@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_WRITER_DSN: postgresql://gdp_ci_writer:gdp_ci_only@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_READER_DSN: postgresql://gdp_ci_reader:gdp_ci_only@127.0.0.1:5432/dpl_gdp_ci
+          DPL_GDP_TEST_EVIDENCE: ${{ runner.temp }}/gdp-resilience-evidence
+          DPL_GDP_TEST_SILVER_ROOT: ${{ runner.temp }}/gdp-resilience-curated/silver
+          DPL_GDP_TEST_GOLD_ROOT: ${{ runner.temp }}/gdp-resilience-gold/gold
+        run: |
+          set -euo pipefail
+          # Fixed, disposable service-container logins only; no hosted credentials.
+          poetry run python - <<'PY'
+          import os
+          import psycopg
+          with psycopg.connect(os.environ["DPL_GDP_TEST_ADMIN_DSN"]) as conn:
+              conn.execute("CREATE ROLE dpl_curated_writer NOLOGIN")
+              conn.execute("CREATE ROLE dpl_curated_reader NOLOGIN")
+              conn.execute("CREATE ROLE gdp_ci_writer LOGIN PASSWORD 'gdp_ci_only' IN ROLE dpl_curated_writer")
+              conn.execute("CREATE ROLE gdp_ci_reader LOGIN PASSWORD 'gdp_ci_only' IN ROLE dpl_curated_reader")
+          PY
+          poetry run pytest -q tests/test_gdp_postgres.py tests/test_gdp_reader.py tests/test_gdp_postgres_live.py
+
+      - name: Check the deployment plan, receipts and commands offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The lab's step also ran tests/test_gdp_deploy_live.py and tests/test_research_catalog.py
+          # in a second disposable database; they import the research catalogue and move with it.
+          poetry run pytest -q tests/test_gdp_deploy.py
+
+      - name: Upload Gold Parquet tables
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdp-resilience-gold-tables
+          path: ${{ runner.temp }}/gdp-resilience-gold/gold/
+          if-no-files-found: error
+      - name: Upload typed Silver Parquet tables
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdp-resilience-silver-tables
+          path: ${{ runner.temp }}/gdp-resilience-curated/silver/
+          if-no-files-found: error
+      - name: Upload handoffs and operational evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdp-resilience-bronze-evidence
+          path: ${{ runner.temp }}/gdp-resilience-evidence/
+          if-no-files-found: warn
