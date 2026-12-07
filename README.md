@@ -67,6 +67,8 @@ has not arrived yet.
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
+| `data_platform_pipelines.economic_dashboard.bundle` | validate an economic snapshot bundle against its manifest's SHA-256 pin and the dashboard repository it must come from (`source_repository`, `--source-repository`: required, no default), publish it immutably under `economic-dashboard/v1/<pin>/` with the manifest last, and read it back |
+| `scripts/economic_dashboard_bundle.mjs` | build that bundle with Node.js from a clean checkout of the dashboard repository at a pinned commit, offline or as a verified child of a parent bundle; its second argument is the repository's `owner/name`, which the manifest records |
 | **P6-9 Research refresh** | the research refresh, once `data-platform-lakehouse` is tagged |
 | **P6-10 Composed CLI** | the provider commands |
 
@@ -109,6 +111,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | **P6-6 ONS alerting** | |
 | **P6-7 Promotion** | |
 | **P6-8 Economic dashboard** | |
+| `economic_dashboard.bundle` (without `--local-archive`) | `s3`, through connectors' storage roles |
+| `scripts/economic_dashboard_bundle.mjs` | none: it needs Node.js and Git |
 | **P6-9 Research refresh** | |
 | **P6-10 Composed CLI** | |
 
