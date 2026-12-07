@@ -145,3 +145,12 @@ pull requests never edit the same lines.
 ### P6-10 Composed CLI
 
 ### P6-D Docs
+
+- From `data-platform-lab` at `41d96ff`: the pipeline documents in `docs/` (24 ONS pay pages,
+  six GDP resilience pages, four registry-ingestion pages, two economic-dashboard pages and the
+  PostgreSQL dataset service page), the 31 research proposals behind the registry-ingestion
+  recipes in `docs/proposals/` and the three ONS pay examples in `docs/examples/`. Each page
+  names its lab path in a first line; bucket names, GitHub Actions run links and the SHA-256
+  values of real artifacts are neutralised; links to lab pages and files that are not here are
+  pinned to `41d96ff`; and a page that runs a command this package has names it under its title.
+  The README lists the documents under "Documentation".
