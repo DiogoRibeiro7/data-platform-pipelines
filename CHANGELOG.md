@@ -31,6 +31,27 @@ pull requests never edit the same lines.
 
 ### P6-6 ONS alerting
 
+- From `data-platform-lab` at `41d96ff`, as P6-4, P6-5a and P6-5b, copied by `tools/extract.py`:
+  `ons_pay.monitoring.release_health`, `release_history`, `alert_policy`, `history_alerts`,
+  `history_replay`, `alert_comparison` and `alert_comparison_gate` (the lab's
+  `observability.ons_pay_*`), `ons_pay.release_cli` (`serving.release_cli`) and the three example
+  configurations in `configs/`. Only imports changed. Only `release_history` differs from
+  `3c77d31`: it takes its tolerance for future timestamps from `ons_pay.curation`. Without
+  DuckDB, `ons-pay-release` no longer names the serving extra when it starts: the history reads
+  and the validations run, and an action that queries fails when it starts.
+- The `ons-pay-release` command, with the lab's name.
+- Tests: the lab's release health, history, alert policy, history alert, replay, policy
+  comparison and comparison gate tests (they need POSIX file locks); the two command tests of
+  `tests/test_ons_pay_release.py` and the examples test of
+  `tests/test_ons_pay_observability_export.py`, no longer skipped; and
+  `tests/test_lab_compatibility_ons_alerting.py`, which compares assessments, archived records,
+  trends, policy and gate fingerprints, alerts, replays, comparisons, gate evaluations and the
+  command's JSON, CSV, Prometheus text, exit codes and refusals with values frozen from the lab's
+  own code.
+- Docs: the links of `docs/ons-pay-alert-comparison-gates.md` and
+  `docs/ons-pay-history-alerting.md` to their example configurations point to `configs/` here.
+- CI: the wheel check of the command before a release exists, without extras too.
+
 ### P6-7 Promotion
 
 ### P6-9 Research refresh

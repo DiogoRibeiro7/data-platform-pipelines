@@ -287,7 +287,6 @@ def test_failed_pointer_swap_keeps_old_release_and_allows_retry(
     assert after is not None and after.generation == 2
 
 
-@pytest.mark.skip(reason="the ons-pay-release command arrives with P6-6")
 def test_cli_status_preview_apply_breach_and_rollback(
     pair: tuple[Path, VintageKey, VintageKey],
     capsys: pytest.CaptureFixture[str],
@@ -358,7 +357,6 @@ def test_cli_status_preview_apply_breach_and_rollback(
     assert "stale expected release generation" in capsys.readouterr().err
 
 
-@pytest.mark.skip(reason="the ons-pay-release command arrives with P6-6")
 def test_cli_breached_policy_exits_one(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     root, first = _curate(tmp_path, commit=COMMIT_A)
     updated = PAY_CSV.replace("2022-04-01,100,Pounds", "2022-04-01,105,Pounds")

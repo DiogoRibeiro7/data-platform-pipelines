@@ -168,3 +168,22 @@ disable_error_code = [
     "dict-item",
     "index",
 ]
+
+# P6-6 ONS alerting: the copied test files whose bodies raise errors under --strict (release
+# limits and comparison arguments passed as `**dict[...]`, fixtures and helpers without return
+# annotations), for the same reason as above; every other check still applies.
+[[tool.mypy.overrides]]
+module = [
+    "test_ons_pay_alert_comparison_gate",
+    "test_ons_pay_alert_policy_comparison",
+    "test_ons_pay_history_alerts",
+    "test_ons_pay_history_replay",
+    "test_ons_pay_release_health",
+    "test_ons_pay_release_history",
+]
+disable_error_code = [
+    "arg-type",
+    "no-untyped-def",
+]
+# The lab's own `type: ignore[arg-type]` comments name the code disabled here.
+warn_unused_ignores = false
