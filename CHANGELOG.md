@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this package are recorded here. Versions follow semantic versioning; before
+1.0, a breaking change needs a new minor version.
+
+## [Unreleased]
+
+Each extraction pull request records its changes under its own heading below, so that parallel
+pull requests never edit the same lines.
+
+### P6-0 Scaffold
+
+- The `data_platform_pipelines` package with its planned subpackages (`registry`,
+  `orchestration`, `serving`, `gdp_resilience`, `ons_pay`, `ons_pay.monitoring`, `promotion`,
+  `economic_dashboard`, `cli`), each `__init__` a docstring only, and `py.typed`.
+- `data-platform-pipelines`, a command dispatcher that imports a command's module only when the
+  command runs. Its command table is empty; an unknown command exits with status 2 and a message
+  that lists the commands.
+- Dependencies: `data-platform-core[manifest]` 0.2.0 and
+  `data-platform-connectors[s3,postgresql]` 0.1.0 by Git tag, and DataExcept 1.2.0; the extras `analytics`, `serving`, `postgresql`, `mongodb` and `s3`
+  with the lab's version constraints; DuckDB locked at 2.0.1 and pyarrow (development only) at
+  26.0.1, as in the lab.
+- `tests/test_dependency_boundary.py`: no import of `data_platform_lab`, `data_platform_ops` or
+  `data_platform_access`, no relative import, each driver only in the modules listed for it and
+  installed by an extra, and package `__init__` modules that import nothing.
+- `tools/extract.py` and `tools/module_map.toml`: copy lab modules, tests and files at an
+  explicit commit, rewriting only import statements, `importlib` package and module strings and,
+  in tests, patch targets; refuse any lab import that the map does not cover; print a normalised
+  diff, a verdict and the PROVENANCE.md rows. The map's `[aliases]` table is generated from the
+  lab (31 aliases of core and connectors modules), and its `[moves]` and `[files]` tables group
+  65 modules and 15 files by pull request.
+- CI on Python 3.11 to 3.14 (Linux, and Windows at both ends), wheel and sdist checks with and
+  without each extra, a pinned gitleaks scan, and a manual integration workflow for the live
+  tests.
+
+### P6-1 Foundations
+
+### P6-2 GDP data path
+
+### P6-3 GDP serving and deploy
+
+### P6-4 ONS refresh and monitoring
+
+### P6-5a ONS publication
+
+### P6-5b ONS serving and releases
+
+### P6-6 ONS alerting
+
+### P6-7 Promotion
+
+### P6-8 Economic dashboard
+
+### P6-9 Research refresh
+
+### P6-10 Composed CLI
+
+### P6-D Docs

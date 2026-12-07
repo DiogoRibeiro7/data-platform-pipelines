@@ -1,0 +1,90 @@
+name: Integration
+
+# The live tests (tests/test_*_live.py) against disposable services on the runner: PostgreSQL,
+# MongoDB and an S3-compatible store (Garage). Manual only, no secrets, and nothing here reaches a
+# hosted service. An extraction pull request that moves a live test uncomments the service it
+# needs under `services:` (identical edits in parallel pull requests merge cleanly; Garage, which
+# needs a bootstrap, is started by a step instead) and adds, in its own section of the steps,
+# the step that runs the test with the environment variable that enables it. Until then this
+# workflow only proves that the locked environment installs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live tests against local services
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The services, with the lab's images and local throwaway credentials (never a secret):
+    #
+    # services:
+    #   postgres:
+    #     image: postgres:18.6
+    #     env:
+    #       POSTGRES_USER: pipelines
+    #       POSTGRES_PASSWORD: pipelines
+    #       POSTGRES_DB: pipelines
+    #     ports: ["5432:5432"]
+    #     options: >-
+    #       --health-cmd "pg_isready -U pipelines -d pipelines"
+    #       --health-interval 5s --health-timeout 5s --health-retries 20
+    #   mongodb:
+    #     image: mongo:9.0.4
+    #     ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Poetry
+        run: pipx install poetry==2.5.1
+
+      - name: Install locked dependencies with every extra
+        run: |
+          poetry check --lock
+          poetry sync --all-extras --no-interaction
+          git diff --exit-code -- poetry.lock
+
+      # P6-1 Foundations
+
+      # P6-2 GDP data path
+
+      # P6-3 GDP serving and deploy
+
+      # P6-4 ONS refresh and monitoring
+
+      # P6-5a ONS publication
+
+      # P6-5b ONS serving and releases
+
+      # P6-6 ONS alerting
+
+      # P6-7 Promotion
+
+      # P6-8 Economic dashboard
+
+      # P6-9 Research refresh
+
+      # P6-10 Composed CLI
+
+      - name: List the live tests
+        run: |
+          shopt -s nullglob
+          tests=(tests/test_*_live.py)
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "No live tests yet."
+          else
+            printf '%s\n' "${tests[@]}"
+          fi

@@ -1,0 +1,1 @@
+SELECT 'unused' AS name;

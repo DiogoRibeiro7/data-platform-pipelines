@@ -1,8 +1,205 @@
 # data-platform-pipelines
 
-Pipeline definitions for the data platform: canonical registry handoffs, curation and
-publication workflows for the research domains. Scheduling, credentials and production
-configuration live elsewhere.
+Pipeline definitions for the data platform: canonical registry handoffs, the GDP resilience data
+path from bronze to PostgreSQL serving, ONS pay curation, refresh, monitoring, publication,
+releases and alerting, promotion to production databases, and the economic dashboard bundle.
+They are built on [`data-platform-core`](https://github.com/DiogoRibeiro7/data-platform-core)
+and [`data-platform-connectors`](https://github.com/DiogoRibeiro7/data-platform-connectors).
+Scheduling, credentials and production configuration live elsewhere.
 
-Status: repository bootstrap. The first version arrives through a pull request.
-Its design and the migration it belongs to are described in the [data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
+The code is being extracted from
+[`data-platform-lab`](https://github.com/DiogoRibeiro7/data-platform-lab) without its Git history,
+one pull request per group of modules, each copied by [`tools/extract.py`](tools/extract.py)
+(below); [PROVENANCE.md](PROVENANCE.md) lists the source commit, the original path of every file
+and what changed. Its design and the migration it belongs to are described in the
+[data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
+
+Status: scaffold. The package, its command line, the dependency boundary, CI and the extraction
+tool are in place; the modules arrive with the pull requests listed under [Modules](#modules).
+
+## Import direction
+
+| Package | May import |
+|---|---|
+| `data-platform-core` | the Python standard library only |
+| `data-platform-connectors` | core and DataExcept; each driver only in its own modules, as an optional extra |
+| `data-platform-pipelines` (this) | core, connectors and DataExcept; each driver only in the modules that need it, as an extra of this package |
+
+Pipelines never import the lab (`data_platform_lab`), the private control plane
+(`data_platform_ops`) or the access SDK (`data_platform_access`). `data-platform-lakehouse`
+joins the allowed packages with the pull request that first needs it (P6-9). Package `__init__` modules hold a docstring only, so importing a
+package never loads a driver, and every import is absolute, so that the lab's compatibility
+shims can alias the modules here.
+[`tests/test_dependency_boundary.py`](tests/test_dependency_boundary.py) parses every module and
+fails on any import outside these rules, including imports inside functions, under
+`TYPE_CHECKING` and through `importlib`. The package holds no deployment data: no account,
+project, bucket or host names.
+
+## Modules
+
+Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
+here. Bold rows group them by the pull request that moves them; a group with no rows below it
+has not arrived yet.
+
+| Module | Contents |
+|---|---|
+| `data_platform_pipelines.cli.main` | `data-platform-pipelines`, the command dispatcher ([below](#command-line)) |
+| **P6-1 Foundations** | registry handoffs, the local run guard, the PostgreSQL dataset service |
+| **P6-2 GDP data path** | GDP resilience bronze, silver and gold |
+| **P6-3 GDP serving and deploy** | GDP resilience PostgreSQL serving, reader and deploy |
+| **P6-4 ONS refresh and monitoring** | ONS pay curation, catalogue, refresh, transform and their monitoring |
+| **P6-5a ONS publication** | ONS pay publication plans, sinks, reconciliation, gate and evidence |
+| **P6-5b ONS serving and releases** | ONS pay PostgreSQL catalogue, API, comparison and release store |
+| **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
+| **P6-7 Promotion** | promotion to the production PostgreSQL database |
+| **P6-8 Economic dashboard** | the economic dashboard bundle |
+| **P6-9 Research refresh** | the research refresh, once `data-platform-lakehouse` is tagged |
+| **P6-10 Composed CLI** | the provider commands |
+
+## Extras
+
+| Extra | Installs |
+|---|---|
+| (none) | `data-platform-core[manifest]` 0.2.0, `data-platform-connectors[s3,postgresql]` 0.1.0 and DataExcept 1.2.0, and with connectors' extras `boto3` and `psycopg[binary]` |
+| `analytics` | `duckdb` >=2.0.1,<3.0 |
+| `serving` | `duckdb`, `fastapi` and `uvicorn` |
+| `postgresql` | `psycopg[binary]` 3.x |
+| `mongodb` | `pymongo` 4.x |
+| `s3` | `boto3` 1.x |
+
+Every version constraint is the lab's: `analytics`, `serving` and `mongodb` are the lab's own
+extras, and `postgresql` and `s3` hold the lab's required psycopg and boto3 under connectors'
+extra names. Because connectors' `s3` and `postgresql` extras are requirements of this package,
+as they are of the lab, boto3 and psycopg are always installed and these two extras add nothing
+yet; they declare the driver for the modules here that import it themselves, since the boundary
+test accepts a driver only if an extra of this package installs it. DuckDB 2.0.0 is excluded
+because MotherDuck rejects it. `poetry.lock` pins DuckDB 2.0.1 and, in the development group,
+pyarrow 26.0.1, the versions the lab locks: manifests that record an engine version must not
+change when a pipeline moves here. No module imports pyarrow.
+
+Every module imports without extras: no driver is loaded at import time (`tests/test_package.py`,
+and CI from the wheel). The modules that need an extra to run, by pull request:
+
+| Module | Extra |
+|---|---|
+| **P6-1 Foundations** | |
+| **P6-2 GDP data path** | |
+| **P6-3 GDP serving and deploy** | |
+| **P6-4 ONS refresh and monitoring** | |
+| **P6-5a ONS publication** | |
+| **P6-5b ONS serving and releases** | |
+| **P6-6 ONS alerting** | |
+| **P6-7 Promotion** | |
+| **P6-8 Economic dashboard** | |
+| **P6-9 Research refresh** | |
+| **P6-10 Composed CLI** | |
+
+## Command line
+
+```sh
+data-platform-pipelines <command> [arguments ...]
+```
+
+The commands keep the names they have in the lab's `data-platform-lab` command line, and each
+arrives with the pull request that moves its module (the comments in
+[`cli/main.py`](src/data_platform_pipelines/cli/main.py) list them). The dispatcher imports a
+command's module only when that command runs, so `--help` never loads a driver. An unknown
+command exits with status 2 and lists the commands there are:
+
+```text
+data-platform-pipelines: error: unknown command 'no-such-command'. Commands: none yet.
+```
+
+## Moving code from data-platform-lab
+
+[`tools/extract.py`](tools/extract.py) copies lab modules, their tests and other files into this
+repository mechanically, from a local Git mirror of the lab at an explicit commit, and proves
+what changed. [`tools/module_map.toml`](tools/module_map.toml) says where everything goes:
+
+- `[aliases]`: lab modules that are already `sys.modules` aliases of a core or connectors module,
+  generated from the lab by `extract.py aliases --write`;
+- `[moves.<PR>]`: lab module -> module here, one group per pull request;
+- `[equivalents]`: lab modules that a module here replaces without being a copy (the lab's
+  command line);
+- `[files.<PR>]`: scripts and configuration files -> their path here;
+- `[test_support.<PR>]`: lab test modules whose helpers moved to `tests/support/`.
+
+```sh
+git clone --mirror https://github.com/DiogoRibeiro7/data-platform-lab.git ../lab.git
+mirror="--mirror ../lab.git --commit <source commit>"
+
+python tools/extract.py aliases $mirror --check
+python tools/extract.py check $mirror --package data_platform_pipelines
+python tools/extract.py move $mirror --package data_platform_pipelines --group P6-1 --dry-run
+python tools/extract.py move $mirror --package data_platform_pipelines --group P6-1
+python tools/extract.py tests $mirror --package data_platform_pipelines test_local_run_guard.py
+python tools/extract.py files $mirror --package data_platform_pipelines --group P6-1
+python tools/extract.py diff $mirror --package data_platform_pipelines ingestion.registry_handoff
+```
+
+`move` copies each module into `src/data_platform_pipelines`, together with the SQL and other
+resources it loads through `importlib.resources`, and changes nothing but:
+
+- import statements of `data_platform_lab`, rewritten through `[aliases]`, then `[moves]`, then
+  `[equivalents]`; a name that a lab package only re-exports is imported from the module that
+  defines it;
+- the package strings of `importlib.resources` calls and the module names of
+  `importlib.import_module` calls;
+- in test files (`tests`), also the dotted strings that name lab modules, such as
+  `monkeypatch.setattr` and `mock.patch` targets.
+
+An import that none of these tables covers stops the command before anything is written, and
+every such import is listed with its line. For every copy the tool prints a normalised diff
+(each import statement reduced to one binding per line, sorted by the name it binds; every other
+line compared verbatim), a verdict recomputed from the source and the map alone, warnings (the
+lab's name left in a docstring or string, a module imported that has not moved yet) and the rows
+to paste into PROVENANCE.md. Run `diff` again after Ruff has sorted the imports: the verdict
+still holds. Each extraction pull request's description includes that diff.
+
+## Installation
+
+Releases are annotated Git tags `vX.Y.Z` on `main`; there is no PyPI release
+([ADR 0002](https://github.com/DiogoRibeiro7/data-platform-lab/blob/main/docs/architecture/adr/0002-package-distribution.md)).
+Depend on a tag, and your lockfile records the resolved commit. The package depends on
+`data-platform-core` and `data-platform-connectors` by Git tag as well, so installing it needs
+Git and access to GitHub. No version has been tagged yet.
+
+Poetry:
+
+```toml
+[tool.poetry.dependencies]
+data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.1.0" }
+# or, with drivers as extras (any of analytics, serving, postgresql, mongodb, s3):
+# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.1.0", extras = ["serving"] }
+```
+
+pip:
+
+```sh
+pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.1.0"
+pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.1.0"
+```
+
+Python 3.11 to 3.14.
+
+## Development
+
+```sh
+poetry sync --all-extras
+poetry run ruff check .
+poetry run ruff format --check .
+poetry run mypy src tests tools
+poetry run pytest -q
+```
+
+No test needs credentials, network access or a running service. The extraction tool is tested
+on the small fictional source tree in [`tests/tools/fixtures`](tests/tools/fixtures), without a
+lab mirror. CI runs the checks on Python 3.11 to 3.14 on Linux and on Windows at both ends of
+that range, builds the wheel and sdist, and imports every module from the wheel in a clean
+environment, once without extras and once with each of `analytics`, `serving`, `postgresql`,
+`mongodb` and `s3`. The live tests, which need local PostgreSQL, MongoDB or S3-compatible
+services, run in the manual [integration workflow](.github/workflows/integration.yml).
+
+## Licence
+
+MIT, carried over with its copyright notice from `data-platform-lab`; see [LICENSE](LICENSE).
