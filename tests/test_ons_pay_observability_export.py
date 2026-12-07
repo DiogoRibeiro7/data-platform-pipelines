@@ -91,7 +91,6 @@ def _example_root() -> Path:
     return Path(__file__).resolve().parents[1] / "docs" / "examples"
 
 
-@pytest.mark.skip(reason="the dashboard and alert examples arrive with P6-6")
 def test_dashboard_and_alert_examples_use_only_exported_gauges() -> None:
     report = MonitorReport(
         checked_at_utc=datetime(2026, 11, 1, tzinfo=UTC).isoformat(),

@@ -16,7 +16,7 @@ not evidence that an alert was resolved.
 ## Validate and evaluate a gate
 
 Store the gate as a strict, versioned JSON file. The
-[example](https://github.com/DiogoRibeiro7/data-platform-lab/blob/41d96ffee3c3b6e59334e2a74820c529ff53e0eb/configs/ons-pay-alert-comparison-gate.example.json) demonstrates
+[example](../configs/ons-pay-alert-comparison-gate.example.json) demonstrates
 five review budgets; set thresholds appropriate to the history being reviewed.
 
 ```bash
