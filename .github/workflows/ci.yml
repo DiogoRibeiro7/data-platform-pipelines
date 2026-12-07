@@ -194,6 +194,25 @@ jobs:
           # P6-7 Promotion
 
           # P6-8 Economic dashboard
+          # The dashboard repository is a required, keyword-only parameter with no default, and
+          # the command line refuses to run without it.
+          import inspect
+
+          from data_platform_pipelines.economic_dashboard import bundle
+
+          for function in (bundle.inventory, bundle.publish, bundle.retrieve):
+              parameter = inspect.signature(function).parameters["source_repository"]
+              assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, function
+              assert parameter.default is inspect.Parameter.empty, function
+          module = "data_platform_pipelines.economic_dashboard.bundle"
+          result = subprocess.run(
+              [sys.executable, "-m", module, "publish", "--bundle", "bundle", "--pin", "0" * 64],
+              capture_output=True,
+              text=True,
+              check=False,
+          )
+          assert result.returncode == 2, result
+          assert "--source-repository" in result.stderr, result.stderr
 
           # P6-9 Research refresh
 
