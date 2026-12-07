@@ -674,7 +674,15 @@ def cli_scenarios(modules: Any, scratch: Path) -> dict[str, Any]:
         DATASET_ID,
     ]
     results: dict[str, Any] = {}
-    with _environment(), _patched(sys, argv=["example-command"]):
+    # Python 3.14 argparse names a program "<python> <argv[0]>" when __main__ has a module
+    # spec (a pytest.exe launcher, python -m pytest); without one it uses argv[0] alone, as
+    # when these values were frozen.
+    main_module = sys.modules["__main__"]
+    with (
+        _environment(),
+        _patched(sys, argv=["example-command"]),
+        _patched(main_module, __spec__=None),
+    ):
         results["defaults"] = _plain(
             vars(cli._build_parser().parse_args(["--manifest", "m.json", "--fetch"]))
         )
