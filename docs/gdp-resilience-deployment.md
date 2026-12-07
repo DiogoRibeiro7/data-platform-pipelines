@@ -164,4 +164,4 @@ operator action with private credentials; no production deployment is
 authorized by this runbook.
 
 For a separately reviewed production promotion of already prepared artifacts,
-use the [Neon production workflow](https://github.com/DiogoRibeiro7/data-platform-lab/blob/41d96ffee3c3b6e59334e2a74820c529ff53e0eb/docs/neon-production-promotion.md).
+use the [Neon production workflow](neon-production-promotion.md).

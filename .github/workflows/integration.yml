@@ -254,6 +254,14 @@ jobs:
       # P6-6 ONS alerting
 
       # P6-7 Promotion
+      - name: ONS PostgreSQL workflow, promotion and serving, in a Compose project of their own
+        env:
+          # The tests start, restart and remove their own PostgreSQL from
+          # infra/postgres-datasets-test/compose.yaml, on a random loopback port.
+          DPL_POSTGRES_SERVICE_LIVE: "1"
+        run: >-
+          poetry run pytest -q tests/test_ons_pay_postgres_workflow_live.py
+          tests/test_ons_pay_postgres_serving_live.py
 
       # P6-8 Economic dashboard
 

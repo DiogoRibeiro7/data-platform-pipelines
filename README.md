@@ -108,6 +108,8 @@ has not arrived yet.
 | `data_platform_pipelines.ons_pay.release_store` | content-addressed, operator-controlled release events and the active pointer they lead to (P6-6 brings the `ons-pay-release` command) |
 | **P6-6 ONS alerting** | ONS pay release health, history and alert policies |
 | **P6-7 Promotion** | promotion to the production PostgreSQL database |
+| `data_platform_pipelines.promotion.neon` | `neon-production`: promote verified local GDP and ONS Gold vintages to a reviewed production PostgreSQL database, one explicit stage at a time (`plan`, `status`, `init-schema`, then `preview`, `publish` and `verify` for each family), with a dedicated admin, writer and reader setting for the reviewed host; writes name the host twice, and an ONS publication derives each table's attempt from one operator-chosen UUID |
+| `data_platform_pipelines.ons_pay.postgres_cli` | `ons-pay-postgres`: preview one pinned ONS vintage, or with `--apply` ingest, curate and publish both Gold tables to the PostgreSQL dataset service, reconcile them and index the accepted publications |
 | **P6-8 Economic dashboard** | the economic dashboard bundle |
 | `data_platform_pipelines.economic_dashboard.bundle` | validate an economic snapshot bundle against its manifest's SHA-256 pin and the dashboard repository it must come from (`source_repository`, `--source-repository`: required, no default), publish it immutably under `economic-dashboard/v1/<pin>/` with the manifest last, and read it back |
 | `scripts/economic_dashboard_bundle.mjs` | build that bundle with Node.js from a clean checkout of the dashboard repository at a pinned commit, offline or as a verified child of a parent bundle; its second argument is the repository's `owner/name`, which the manifest records |
@@ -165,6 +167,8 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `ons_pay.postgres_catalog`, `ons_pay.api` and `ons_pay.serving_cli` with the PostgreSQL backend | `postgresql` |
 | **P6-6 ONS alerting** | |
 | **P6-7 Promotion** | |
+| `promotion.neon` (`preview-gdp`, `publish-gdp`, `verify-gdp`, `preview-ons`, `publish-ons`, `verify-ons`), `ons_pay.postgres_cli` (`--apply`) | `analytics` or `serving` (DuckDB) |
+| `promotion.neon` (`status`, `init-schema`, `publish-gdp`, `verify-gdp`, `publish-ons`, `verify-ons`), `ons_pay.postgres_cli` (`--apply`) | `postgresql` |
 | **P6-8 Economic dashboard** | |
 | `economic_dashboard.bundle` (without `--local-archive`) | `s3`, through connectors' storage roles |
 | `scripts/economic_dashboard_bundle.mjs` | none: it needs Node.js and Git |

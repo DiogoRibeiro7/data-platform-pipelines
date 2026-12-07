@@ -168,6 +168,23 @@ pull requests never edit the same lines.
 
 ### P6-7 Promotion
 
+- From `data-platform-lab` at `41d96ff`, as P6-4 to P6-6 (nothing here differs from `3c77d31`),
+  copied by `tools/extract.py`: `promotion.neon` (the lab's `orchestration.neon_production`) and
+  `ons_pay.postgres_cli` (`orchestration.ons_pay_postgres_cli`). Only imports changed; the
+  production target labels `neon-prod-gdp` and `neon-prod-ons` are the lab's.
+- The `neon-production` and `ons-pay-postgres` commands, with the lab's names.
+- Tests: the lab's production promotion and ONS PostgreSQL workflow tests, with a neutral
+  database name, its live workflow and PostgreSQL serving tests, behind
+  `DPL_POSTGRES_SERVICE_LIVE`, and `tests/test_lab_compatibility_promotion.py`, which compares
+  the plan, status, schema initialisation and GDP and ONS stage reports, the production
+  writer's privilege checks, the statements, publication attempts and index rows of an ONS
+  publication, and both commands' JSON, exit codes and refusals with values frozen from the
+  lab's own code.
+- Docs: `docs/neon-production-promotion.md`, without the lab's record of one inspection of its
+  databases; `docs/gdp-resilience-deployment.md` links to it here.
+- CI: the wheel check of the production plan and of both commands' refusals, without extras
+  too; the integration workflow runs the two live tests against their own Compose PostgreSQL.
+
 ### P6-8 Economic dashboard
 
 - From `data-platform-lab` at `3c77d31`, copied by `tools/extract.py`:

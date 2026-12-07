@@ -480,6 +480,59 @@ jobs:
           # P6-6 ONS alerting
 
           # P6-7 Promotion
+          # The production plan reads no setting and connects to nothing; every other stage needs
+          # the reviewed target's dedicated settings first, and a write names the host twice. The
+          # ONS PostgreSQL workflow refuses a selection it cannot verify before it builds a client.
+          import json
+
+          environment = {
+              k: v
+              for k, v in os.environ.items()
+              if not k.startswith(("DPL_", "AWS_", "ONS_PAY_", "DATABASE_URL", "PG"))
+          }
+          host = "example.neon.tech"
+          production = ["--db-host", host, "--db-name", "example_db"]
+          result = subprocess.run(
+              [str(script), "neon-production", "plan", *production],
+              capture_output=True,
+              text=True,
+              check=False,
+              env=environment,
+          )
+          assert result.returncode == 0, result
+          promotion_plan = json.loads(result.stdout)
+          assert promotion_plan["database_connected"] is False, promotion_plan
+          assert promotion_plan["gdp_schema_sha256"] == postgres.schema_sha256(), promotion_plan
+          pooled = ["--db-host", "example-pooler.neon.tech", "--db-name", "example_db"]
+          workflow = [
+              "ons-pay-postgres", "--handoff", "missing.json", "--registry-commit", "a" * 40,
+              "--dataset-id", "ons-gross-median-weekly-pay", "--source-sha256", "b" * 64,
+              "--data-root", "missing", "--object-root", "missing", "--target-id", "example-target",
+              "--attempt-id", "00000000-0000-4000-8000-000000000000",
+          ]
+          incomplete = "Production stage incomplete."
+          for arguments, code, expected in (
+              (["neon-production", "plan", *pooled], 1, incomplete),
+              (["neon-production", "status", *production], 1, incomplete),
+              (["neon-production", "init-schema", *production], 2, "require --confirm-host"),
+              (
+                  ["neon-production", "publish-ons", *production, "--confirm-host", host],
+                  2,
+                  "Select the existing ONS curated root and full source pins.",
+              ),
+              (["ons-pay-postgres", "--help"], 0, "--attempt-id"),
+              (workflow, 2, "Preflight or execution failed"),
+              ([*workflow, "--apply"], 2, "Preflight or execution failed"),
+          ):
+              result = subprocess.run(
+                  [str(script), *arguments],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  env=environment,
+              )
+              assert result.returncode == code, (arguments, result)
+              assert expected in result.stdout + result.stderr, (arguments, result)
 
           # P6-8 Economic dashboard
           # The dashboard repository is a required, keyword-only parameter with no default, and
