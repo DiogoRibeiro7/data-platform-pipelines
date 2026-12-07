@@ -52,6 +52,8 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     # P6-6 ONS alerting: ons-pay-release
     "ons-pay-release": ("data_platform_pipelines.ons_pay.release_cli", "main"),
     # P6-7 Promotion: neon-production, ons-pay-postgres
+    "neon-production": ("data_platform_pipelines.promotion.neon", "main"),
+    "ons-pay-postgres": ("data_platform_pipelines.ons_pay.postgres_cli", "main"),
     # P6-9 Research refresh
     "research-data": ("data_platform_pipelines.archive.cli", "main"),
     "research-refresh": ("data_platform_pipelines.research_refresh.cli", "main"),

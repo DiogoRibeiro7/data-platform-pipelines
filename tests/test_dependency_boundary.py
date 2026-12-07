@@ -82,6 +82,8 @@ OPTIONAL_IMPORTS: tuple[tuple[str, str], ...] = (
     ("uvicorn", f"{PACKAGE}.ons_pay.serving_cli"),
     # P6-6 ONS alerting
     # P6-7 Promotion
+    ("psycopg", f"{PACKAGE}.ons_pay.postgres_cli"),
+    ("psycopg", f"{PACKAGE}.promotion.neon"),
     # P6-8 Economic dashboard
     # P6-9 Research refresh
     ("duckdb", f"{PACKAGE}.archive.adapters"),
