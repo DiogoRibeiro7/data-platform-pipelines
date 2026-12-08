@@ -375,8 +375,39 @@ helper imported across modules (`_artifact_key`, `_catalog_key`, `_immutable_put
 
 ## P6-10 Composed CLI
 
+Nothing in this group is copied. It was written against the lab at
+[`25de60c`](https://github.com/DiogoRibeiro7/data-platform-lab/tree/25de60cffd6169023c4c836128a8d410d61d6548)
+(`25de60cffd6169023c4c836128a8d410d61d6548`), its main when this pull request was written; in
+this section, "the source commit" is `25de60c`, and line numbers are that commit's. There, the
+lab's umbrella command (`python/src/data_platform_lab/cli/main.py`) runs eleven commands that
+data-platform-connectors 0.2.0 and data-platform-lakehouse 0.2.0 provide, through lab modules
+that are `sys.modules` aliases of theirs (lines 15, 18, 20, 25, 27, 46-48 and 60), and installs
+the lakehouse's pinned-source resolver and Parquet export into connectors when it is imported
+(lines 12, 26, 42-43 and 67-68). This group runs the same commands under the same names, and
+`tests/test_lab_compatibility_cli.py` compares their outcomes with the lab's, frozen from a
+`git archive` export of the source commit run in a virtual environment of its own.
+
+The lab's package root (`python/src/data_platform_lab/__init__.py`) also sets deployment state
+that some of those outcomes show: the TiDB default database (line 25), the MongoDB and
+MotherDuck probe-vector seeds (lines 32-33), the provider commands' default cache (line 34), its
+providers (lines 93 and 100, from `config/providers.py`) and the resolver of its source
+contracts (line 99). None of it is here: a composition root registers its own. The compatibility
+test lists the four outcomes that differ for that reason, and registers synthetic state of the
+same kind (eleven providers with the lab's IDs and example values, the database name
+`example_database`, a contract resolver that reads nothing) to show that it restores every
+outcome; the probe seeds show in no outcome compared, since only probes of a live database use
+them. The lab's `benchmark`, `broker`, `iceberg`, `metadata`, `recovery`, `storage`, `stream`
+and `warehouse` commands are lab code that neither package provides, and stay in the lab.
+
 | File here | Original path at the source commit | Treatment |
 |---|---|---|
+| `src/data_platform_pipelines/cli/composed.py` | - | new: one function per command, which imports connectors' or the lakehouse's command when it runs and passes `argv` and `environ` on; the lab's dispatch of the same commands is its `cli/main.py` (lines 74-113). The six provider commands first call `install_lakehouse_services`, which installs the services that the lab's `cli/main.py` installs on import (lines 67-68), from the lakehouse's own modules (`archive.source`, `parquet.export`), and puts back any resolver or exporter that the caller installed first. Nothing is registered or set |
+| `src/data_platform_pipelines/cli/main.py` | - | new in P6-0; this pull request adds the eleven commands under `# P6-10 Composed CLI` |
+| `pyproject.toml`, `poetry.lock` | - | the extras `mysql`, `tidb`, `motherduck`, `bigquery`, `firestore`, `gcp` and `parquet`, with connectors' constraints for PyMySQL, google-auth, google-cloud-bigquery, google-cloud-firestore and pyarrow; re-locked with `poetry lock` from the previous lock, which adds those drivers' packages and changes no locked version |
+| `tests/test_composed_cli.py` | - | new: lazy imports, the wiring and a caller's own services, failures without the wiring as connectors' own command fails, unknown commands (the eight that stay in the lab among them), no registration (in a new process, and by parsing every module), and each composed command against its own command with no providers and with synthetic ones |
+| `tests/test_lab_compatibility_cli.py` | - | new: help, usage errors, exit statuses and refusals of every composed command and operation, and the provider commands on a pinned table (the generic Silver batch of `tests/support/generic_archive.py`), with values computed by the lab's own code at the source commit; help and usage are compared on one line, since argparse wraps them differently from Python 3.11 to 3.14 |
+| `tests/test_package.py`, `.github/workflows/ci.yml` | - | the new extras and drivers; the wheel check of every composed command's help, of the wiring and of connectors' missing-driver messages, and wheel installs with the `tidb` and `gcp` extras |
+| `README.md`, `CHANGELOG.md` | - | new in P6-0; this pull request fills their P6-10 sections, adds the README's "Composed commands" and the new extras |
 
 ## P6-D Docs
 

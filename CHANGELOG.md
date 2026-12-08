@@ -115,6 +115,40 @@ pull requests never edit the same lines.
 
 ### P6-10 Composed CLI
 
+- `cli.composed` (new): the commands of the lab's command line that data-platform-connectors
+  and data-platform-lakehouse already provide, under the lab's names and with every argument
+  unchanged; no lab module moves, since the lab runs them through aliases of the same modules.
+  `config`, `gcp`, `bigquery`, `firestore`, `mongodb`, `motherduck` and `tidb` are connectors'
+  commands, and `generic-curate`, `raw-data`, `raw-inventory` and `partitioned-data` the
+  lakehouse's. `research-data` and `research-refresh` arrived with P6-9.
+- A provider command installs the lakehouse's pinned-source resolver and verified Parquet export
+  into connectors when it runs, as the lab's command line does when it is imported; a resolver
+  or exporter that the caller installed first is kept. Importing the dispatcher, and running
+  `config` or a lakehouse command, installs nothing and imports no driver.
+- Nothing here registers a provider, sets a deployment's default or reads an environment file.
+  The lab's package root does register its providers, the TiDB default database, its research
+  cache as the default `--cache-root` and its source contracts' resolver, so `config quota
+  --provider` offers no provider here, `TIDB_DATABASE` is required, the default cache is
+  connectors' and `raw-data --contract` finds no resolver, until a composition root registers
+  its own.
+- Stay in the lab, as neither connectors nor the lakehouse provides them: `benchmark`,
+  `broker`, `iceberg`, `metadata`, `recovery`, `storage`, `stream` and `warehouse`.
+- Extras `mysql`, `tidb`, `motherduck`, `bigquery`, `firestore`, `gcp` and `parquet`: the
+  drivers of connectors' extras of the same names (`tidb` is `mysql`), with connectors'
+  constraints. The lock adds PyMySQL and the Google Cloud client libraries with their
+  dependencies, and makes pyarrow an optional main dependency as well as a development one;
+  DuckDB stays at 2.0.1 and pyarrow at 26.0.1.
+- Tests: `tests/test_composed_cli.py` (lazy imports, the wiring and a caller's own services,
+  failures without the wiring as connectors' own, unknown commands, no registration, and each
+  composed command against its own with no providers and with synthetic ones), and
+  `tests/test_lab_compatibility_cli.py`, which compares every command's and operation's help,
+  usage errors, exit statuses, refusals before any connection, and the provider commands'
+  publication plans and local queries of a pinned table, with `motherduck query --parquet-out`,
+  with values frozen from the lab's own code; the outcomes that the lab's registrations decide
+  differ as documented, and a synthetic registration of the same kind restores them.
+- CI: the wheel check of every composed command's help, of the wiring and of connectors'
+  missing-driver messages, and wheel installs with the `tidb` and `gcp` extras.
+
 ## [0.1.0] - 2026-12-07
 
 First version: canonical registry ingestion, the GDP resilience data path from Bronze to Gold

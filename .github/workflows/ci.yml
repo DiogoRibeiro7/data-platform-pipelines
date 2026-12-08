@@ -143,6 +143,7 @@ jobs:
           drivers = {
               "boto3", "botocore", "bson", "duckdb", "fastapi", "psycopg", "psycopg_binary",
               "pymongo", "s3transfer", "starlette", "uvicorn",
+              "google", "grpc", "pyarrow", "pymysql",  # P6-10 Composed CLI
           }
           assert not loaded & drivers, f"a module imported a driver eagerly: {loaded & drivers}"
 
@@ -649,6 +650,129 @@ jobs:
                   raise AssertionError("a file that is not Parquet passed as a candidate")
 
           # P6-10 Composed CLI
+          # Connectors' commands (config and the provider commands) and the lakehouse's run under
+          # the lab's names, and each prints its help from the console script with no extra and no
+          # setting. Importing the dispatcher installs nothing in connectors, config and the
+          # lakehouse commands install nothing either, and a provider command installs the
+          # lakehouse's pinned-source resolver and Parquet export when it runs, so a pinned table
+          # missing from the offline cache gets the lakehouse's refusal. A provider command whose
+          # driver is not installed fails with connectors' message, which names the extra to
+          # install; with the driver installed it would try to connect, so it is not run then.
+          import contextlib
+          import io
+          import tempfile
+
+          from data_platform_connectors.cli import motherduck as connectors_motherduck
+          from data_platform_connectors.cli import support as connectors_support
+          from data_platform_lakehouse.archive.source import resolve_pinned_source
+          from data_platform_lakehouse.parquet.export import export_parquet
+
+          from data_platform_pipelines.cli import main as dispatcher
+
+
+          def lakehouse_services():
+              resolver = connectors_support.install_source_resolver(None)
+              connectors_support.install_source_resolver(resolver)
+              exporter = connectors_motherduck.install_parquet_exporter(None)
+              connectors_motherduck.install_parquet_exporter(exporter)
+              return resolver, exporter
+
+
+          wiring = (resolve_pinned_source, export_parquet)
+          unwired = ("config", "generic-curate", "raw-data", "raw-inventory", "partitioned-data")
+          providers = ("gcp", "bigquery", "firestore", "mongodb", "motherduck", "tidb")
+          lab_only = (
+              "benchmark", "broker", "iceberg", "metadata", "recovery", "storage", "stream",
+              "warehouse",
+          )
+          assert set(unwired + providers) <= set(dispatcher._COMMANDS)
+          assert not set(lab_only) & set(dispatcher._COMMANDS)
+          assert not loaded & {"google", "grpc", "pyarrow", "pymysql"}, loaded
+          assert lakehouse_services() == (None, None), "importing installed a lakehouse service"
+          for command in unwired + providers:
+              with contextlib.redirect_stdout(io.StringIO()):
+                  try:
+                      dispatcher.main([command, "--help"])
+                  except SystemExit as stop:
+                      assert stop.code == 0, (command, stop)
+              if command in unwired:
+                  assert lakehouse_services() == (None, None), command
+              else:
+                  assert lakehouse_services() == wiring, command
+          installed_drivers = {
+              d.metadata["Name"].lower() for d in importlib.metadata.distributions()
+          }
+          with tempfile.TemporaryDirectory() as home:
+              scrubbed = {"PATH": os.environ["PATH"], "HOME": home, "LANG": "C.UTF-8"}
+
+              def composed(*arguments, **settings):
+                  return subprocess.run(
+                      [str(script), *arguments],
+                      capture_output=True,
+                      text=True,
+                      check=False,
+                      env={**scrubbed, **settings},
+                      cwd=home,
+                  )
+
+              for command in unwired + providers:
+                  result = composed(command, "--help")
+                  assert result.returncode == 0, (command, result)
+                  assert result.stdout.startswith(f"usage: data-platform-lab {command} "), result
+              empty = ["--cache-root", os.path.join(home, "empty")]
+              pins = ["--dataset", "example.observations", "--catalog", "0" * 64]
+              pins += ["--parquet", "1" * 64, *empty]
+              target = ["--parquet-out", os.path.join(home, "result.parquet")]
+              for arguments in (
+                  ["tidb", "publish", *pins],
+                  ["motherduck", "query", "--sql", "SELECT 1", *pins, *target],
+              ):
+                  result = composed(*arguments)
+                  assert result.returncode == 4, (arguments, result)
+                  assert "Pinned catalogue is not in the offline cache." in result.stdout, result
+              for driver, arguments, settings, message in (
+                  (
+                      "pymysql",
+                      ["tidb", "connect", "--role", "reader"],
+                      {
+                          "TIDB_HOST": "tidb.example.invalid",
+                          "TIDB_DATABASE": "example",
+                          "TIDB_READER_USER": "example.reader",
+                          "TIDB_READER_PASSWORD": "example-password",
+                      },
+                      "PyMySQL is not installed (poetry install --extras tidb).",
+                  ),
+                  (
+                      "pymongo",
+                      ["mongodb", "connect"],
+                      {
+                          "MONGODB_URI": "mongodb+srv://cluster0.example.mongodb.net",
+                          "MONGODB_DATABASE": "example",
+                      },
+                      "PyMongo is not installed (poetry install --extras mongodb).",
+                  ),
+                  (
+                      "google-auth",
+                      ["gcp", "auth"],
+                      {
+                          "GOOGLE_CLOUD_PROJECT": "example-project",
+                          "GOOGLE_CLOUD_PROJECT_NUMBER": "123456789012",
+                      },
+                      "google-auth is not installed (poetry install --extras gcp).",
+                  ),
+                  (
+                      "duckdb",
+                      ["motherduck", "query", "--sql", "SELECT 1"],
+                      {},
+                      "DuckDB is not installed (poetry install --extras motherduck, or analytics).",
+                  ),
+              ):
+                  if driver in installed_drivers:
+                      continue
+                  result = composed(*arguments, **settings)
+                  assert result.returncode == 3, (arguments, result)
+                  assert message in result.stdout, (arguments, result)
+                  assert "Traceback" not in result.stderr, (arguments, result)
 
           # Connectors' s3 and postgresql extras are requirements, so boto3 and psycopg are always
           # installed; the other drivers only with the extras that name them.
@@ -663,6 +787,14 @@ jobs:
               "postgresql": set(),
               "mongodb": {"pymongo"},
               "s3": set(),
+              # P6-10 Composed CLI: connectors' extras of the provider commands
+              "mysql": {"pymysql"},
+              "tidb": {"pymysql"},
+              "motherduck": {"duckdb", "pyarrow"},
+              "bigquery": {"google-auth", "google-cloud-bigquery", "pyarrow"},
+              "firestore": {"google-auth", "google-cloud-firestore"},
+              "gcp": {"google-auth", "google-cloud-bigquery", "google-cloud-firestore", "pyarrow"},
+              "parquet": {"pyarrow"},
           }
           assert required <= installed, sorted(required - installed)
           wanted = extras.get(extra, set())
@@ -713,6 +845,23 @@ jobs:
           "$RUNNER_TEMP/s3/bin/python" -m pip install --quiet "$(ls dist/*.whl)[s3]"
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/s3/bin/python" -I import_check.py s3
+
+      # P6-10 Composed CLI: the extras of the TiDB and Google Cloud provider commands. The
+      # motherduck extra (DuckDB and pyarrow) has no step of its own: the sections above take
+      # DuckDB to come from the analytics or serving extra, which install the same DuckDB.
+      - name: Install the wheel with the tidb extra and import every module
+        run: |
+          python -m venv "$RUNNER_TEMP/tidb"
+          "$RUNNER_TEMP/tidb/bin/python" -m pip install --quiet "$(ls dist/*.whl)[tidb]"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/tidb/bin/python" -I import_check.py tidb
+
+      - name: Install the wheel with the gcp extra and import every module
+        run: |
+          python -m venv "$RUNNER_TEMP/gcp"
+          "$RUNNER_TEMP/gcp/bin/python" -m pip install --quiet "$(ls dist/*.whl)[gcp]"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/gcp/bin/python" -I import_check.py gcp
 
       - name: Upload the distributions
         if: matrix.python-version == '3.11'
