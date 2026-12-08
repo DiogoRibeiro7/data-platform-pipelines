@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "data-platform-pipelines"
-version = "0.1.0"
+version = "0.2.0"
 description = "Pipelines of the data platform: registry handoffs, GDP resilience, ONS pay curation, publication, monitoring and promotion."
 authors = []
 readme = "README.md"
