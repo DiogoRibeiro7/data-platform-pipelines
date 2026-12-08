@@ -16,7 +16,7 @@ one pull request per group of modules, each copied by [`tools/extract.py`](tools
 and what changed. Its design and the migration it belongs to are described in the
 [data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
 
-Status: version 0.4.0 holds registry ingestion and the foundations, the GDP resilience data path
+Status: version 0.4.1 holds registry ingestion and the foundations, the GDP resilience data path
 with its serving and deployment, ONS pay curation, refresh, monitoring, publication, serving,
 releases and alerting, promotion to production databases, the economic dashboard bundle, the
 research refresh and archive adapters, the composed command line and the documents (P6-1 to
@@ -47,7 +47,7 @@ project, bucket or host names.
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
 here. Bold rows group them by the pull request that moved them, or for P6-10, which moves no
-module, that composed its commands. Version 0.4.0 holds every group.
+module, that composed its commands. Version 0.4.1 holds every group.
 
 | Module | Contents |
 |---|---|
@@ -362,16 +362,16 @@ Poetry:
 
 ```toml
 [tool.poetry.dependencies]
-data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.0" }
+data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.1" }
 # or, with drivers as extras (any of analytics, serving, postgresql, mongodb, s3, mysql, tidb, motherduck, bigquery, firestore, gcp, parquet):
-# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.0", extras = ["serving"] }
+# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.1", extras = ["serving"] }
 ```
 
 pip:
 
 ```sh
-pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.0"
-pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.0"
+pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.1"
+pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.1"
 ```
 
 Python 3.11 to 3.14.

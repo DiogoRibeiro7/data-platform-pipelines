@@ -5,6 +5,8 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
 ### Fixed
 
 - `scripts/registry_ingest_inputs.py` refuses a registry commit whose generated
