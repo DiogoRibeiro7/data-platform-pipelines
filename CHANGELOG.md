@@ -8,112 +8,142 @@ All notable changes to this package are recorded here. Versions follow semantic 
 Each extraction pull request records its changes under its own heading below, so that parallel
 pull requests never edit the same lines.
 
-### P6-5b ONS serving and releases
-
-- From `data-platform-lab` at `41d96ff`, as P6-4 and P6-5a (nothing here differs from
-  `3c77d31`), copied by `tools/extract.py`: `ons_pay.postgres_catalog`, `ons_pay.api`,
-  `ons_pay.serving_cli` (the lab's `serving.cli`), `ons_pay.compare` and `ons_pay.compare_cli`
-  (`serving.ons_pay_compare*`) and `ons_pay.release_store`. Only imports changed, except that
-  psycopg, DuckDB, FastAPI and pydantic are imported where they are used, so that every module
-  imports without extras: the API module defines its query types, models and response helper in
-  `create_app`, unchanged. Without DuckDB, `ons-pay-compare` now fails when the comparison
-  starts instead of naming the serving extra, as `ons-pay-publish-plan` does.
-- The `ons-pay-serve` and `ons-pay-compare` commands, with the lab's names.
-- Tests: the lab's serving, PostgreSQL serving, comparison and release tests (the release tests
-  need POSIX file locks, and its two command tests wait for P6-6's `ons-pay-release`), the
-  evidence test of the release pointer that P6-5a left, and
-  `tests/test_lab_compatibility_ons_serving.py`, which compares the PostgreSQL catalogue's
-  statements and results, the API's routes, status codes, bodies and OpenAPI document, comparison
-  reports, release events, pointers and refusals, and both commands' JSON and refusals with
-  values frozen from the lab's own code.
-- CI: the wheel check of the two commands, of the serving app and of the API module's lazy
-  FastAPI and pydantic imports.
-
-### P6-6 ONS alerting
-
-- From `data-platform-lab` at `41d96ff`, as P6-4, P6-5a and P6-5b, copied by `tools/extract.py`:
-  `ons_pay.monitoring.release_health`, `release_history`, `alert_policy`, `history_alerts`,
-  `history_replay`, `alert_comparison` and `alert_comparison_gate` (the lab's
-  `observability.ons_pay_*`), `ons_pay.release_cli` (`serving.release_cli`) and the three example
-  configurations in `configs/`. Only imports changed. Only `release_history` differs from
-  `3c77d31`: it takes its tolerance for future timestamps from `ons_pay.curation`. Without
-  DuckDB, `ons-pay-release` no longer names the serving extra when it starts: the history reads
-  and the validations run, and an action that queries fails when it starts.
-- The `ons-pay-release` command, with the lab's name.
-- Tests: the lab's release health, history, alert policy, history alert, replay, policy
-  comparison and comparison gate tests (they need POSIX file locks); the two command tests of
-  `tests/test_ons_pay_release.py` and the examples test of
-  `tests/test_ons_pay_observability_export.py`, no longer skipped; and
-  `tests/test_lab_compatibility_ons_alerting.py`, which compares assessments, archived records,
-  trends, policy and gate fingerprints, alerts, replays, comparisons, gate evaluations and the
-  command's JSON, CSV, Prometheus text, exit codes and refusals with values frozen from the lab's
-  own code.
-- Docs: the links of `docs/ons-pay-alert-comparison-gates.md` and
-  `docs/ons-pay-history-alerting.md` to their example configurations point to `configs/` here.
-- CI: the wheel check of the command before a release exists, without extras too.
-
-### P6-7 Promotion
-
-- From `data-platform-lab` at `41d96ff`, as P6-4 to P6-6 (nothing here differs from `3c77d31`),
-  copied by `tools/extract.py`: `promotion.neon` (the lab's `orchestration.neon_production`) and
-  `ons_pay.postgres_cli` (`orchestration.ons_pay_postgres_cli`). Only imports changed; the
-  production target labels `neon-prod-gdp` and `neon-prod-ons` are the lab's.
-- The `neon-production` and `ons-pay-postgres` commands, with the lab's names.
-- Tests: the lab's production promotion and ONS PostgreSQL workflow tests, with a neutral
-  database name, its live workflow and PostgreSQL serving tests, behind
-  `DPL_POSTGRES_SERVICE_LIVE`, and `tests/test_lab_compatibility_promotion.py`, which compares
-  the plan, status, schema initialisation and GDP and ONS stage reports, the production
-  writer's privilege checks, the statements, publication attempts and index rows of an ONS
-  publication, and both commands' JSON, exit codes and refusals with values frozen from the
-  lab's own code.
-- Docs: `docs/neon-production-promotion.md`, without the lab's record of one inspection of its
-  databases; `docs/gdp-resilience-deployment.md` links to it here.
-- CI: the wheel check of the production plan and of both commands' refusals, without extras
-  too; the integration workflow runs the two live tests against their own Compose PostgreSQL.
-
-### P6-9 Research refresh
-
-- New dependency: `data-platform-lakehouse` 0.2.0 by Git tag, without extras. It requires the
-  core and connectors tags this package requires, and two tags of one package cannot be
-  installed together, so `tests/test_package.py` checks that the pins agree;
-  `tests/test_dependency_boundary.py` allows `data_platform_lakehouse`.
-- From `data-platform-lab` at `41d96ff`, as P6-4 to P6-5b (nothing here differs from `3c77d31`,
-  nor from the lab's main at `5282133`), copied by `tools/extract.py`: `research_refresh.refresh`
-  and `research_refresh.cli` (the lab's `orchestration.research_refresh*`), and
-  `archive.adapters` and `archive.adapters_cli` (`research.adapters*`). Only imports changed:
-  the lab's research catalogue, generic archive, raw inventory and mirror, registry, research
-  command and generic curation are now the lakehouse's modules (`[equivalents.P6-9]` in the
-  module map), and every private helper imported across modules has the same name there.
-- `archive.definitions` (`research.definitions`): `DEFINITIONS` and `unit` are the lakehouse's
-  frozen v1 objects (`archive.models_v1`), which its research archive registers itself, instead
-  of definitions built from the GDP and ONS modules, which the archive registry would refuse as
-  a second unit resolver for the same dataset IDs. `ONS`, `columns`, `describe_models` and
-  `register` are the lab's. `tests/test_archive_definitions.py` builds the definitions as the
-  lab does and checks that they equal the frozen ones.
-- `archive.cli` (new): `research-data`, the lakehouse's research-data command with `models`,
-  `archive-gdp` and `archive-ons` registered, as the lab's package root registers them. The
-  lab's command also offers `resolve`, for article contracts, which stay in the lab.
-- The `research-data` and `research-refresh` commands, with the lab's names.
-- Configuration: `configs/research-ingest/eu-engel-basic-needs.recipe.json` and
-  `portugal-gdp-population-revision.recipe.json`, byte for byte, which registry ingestion jobs
-  name by their path in this repository.
-- Tests: the lab's refresh tests, except the check of the private pilot job; the adapters' part
-  of its research catalogue tests (the catalogue's own refusals went to the lakehouse, and the
-  article contract test stays in the lab); `tests/test_gdp_deploy_live.py`, opt-in
-  (`DPL_GDP_DEPLOY_TEST=1`), which loads the archived table by its exact pins instead of
-  resolving an article contract, without the R client; `tests/support/generic_archive.py`, the
-  lab's generic Silver test batch; and `tests/test_lab_compatibility_research_refresh.py`, which
-  compares refresh job identities and pins, refresh, verification and reuse reports, the
-  archive's objects and catalogue, refusals, both commands' JSON, the model definitions, the
-  adapters' manifests for an ONS vintage and a GDP deployment, and their Parquet checks with
-  values frozen from the lab's own code. The module map's plan test counts the three new moves
-  and the lakehouse equivalents.
-- CI: the wheel check of the lakehouse's definitions, of both commands' refusals and of DuckDB's
-  lazy loading; `gdp-resilience-ingestion.yml` runs the lab's complete deployment step again
-  (`test_gdp_deploy_live` and `test_research_catalog`, in a second disposable database), and
-  `integration.yml` runs `test_gdp_deploy_live` against its PostgreSQL service.
-
 ### P6-10 Composed CLI
+
+## [0.2.0] - 2026-12-08
+
+ONS pay serving and releases (P6-5b), alerting (P6-6), production promotion and the ONS
+PostgreSQL workflow (P6-7), and the research refresh with the GDP and ONS archive definitions and
+adapters (P6-9), copied from `data-platform-lab` at `41d96ff` without its Git history (see
+[PROVENANCE.md](PROVENANCE.md)). It now requires `data-platform-lakehouse` 0.2.0 by Git tag,
+without extras, which requires the same core and connectors tags as this package; the other
+requirements and the extras are those of 0.1.0, and every module still imports without extras.
+The composed command line (P6-10) is not in this version.
+
+### Added
+
+- Seven commands under the lab's names, 25 in all: `ons-pay-serve`, `ons-pay-compare`,
+  `ons-pay-release`, `neon-production`, `ons-pay-postgres`, `research-data` and
+  `research-refresh`, each with its group below.
+- ONS pay serving and releases (P6-5b), copied from the lab at `41d96ff` by `tools/extract.py`
+  (nothing in this group differs from `3c77d31`):
+  - `ons_pay.postgres_catalog`, `ons_pay.api`, `ons_pay.serving_cli` (the lab's `serving.cli`),
+    `ons_pay.compare` and `ons_pay.compare_cli` (`serving.ons_pay_compare*`) and
+    `ons_pay.release_store`;
+  - the `ons-pay-serve` and `ons-pay-compare` commands;
+  - tests: the lab's serving, PostgreSQL serving, comparison and release tests (the release tests
+    need POSIX file locks), the evidence test of the release pointer that 0.1.0 left out, and
+    `tests/test_lab_compatibility_ons_serving.py`, which compares the PostgreSQL catalogue's
+    statements and results, the API's routes, status codes, bodies and OpenAPI document,
+    comparison reports, release events, pointers and refusals, and both commands' JSON and
+    refusals with values frozen from the lab's own code;
+  - CI: the wheel check of the two commands, of the serving app and of the API module's lazy
+    FastAPI and pydantic imports.
+- ONS pay alerting (P6-6), copied from the lab at `41d96ff` by `tools/extract.py`:
+  - `ons_pay.monitoring.release_health`, `release_history`, `alert_policy`, `history_alerts`,
+    `history_replay`, `alert_comparison` and `alert_comparison_gate` (the lab's
+    `observability.ons_pay_*`), `ons_pay.release_cli` (`serving.release_cli`) and the three
+    example configurations in `configs/`. Only `release_history` differs from `3c77d31`: it
+    takes its tolerance for future timestamps from `ons_pay.curation`;
+  - the `ons-pay-release` command;
+  - tests: the lab's release health, history, alert policy, history alert, replay, policy
+    comparison and comparison gate tests (they need POSIX file locks), the examples test of
+    `tests/test_ons_pay_observability_export.py`, which 0.1.0 skipped, and
+    `tests/test_lab_compatibility_ons_alerting.py`, which compares assessments, archived
+    records, trends, policy and gate fingerprints, alerts, replays, comparisons, gate
+    evaluations and the command's JSON, CSV, Prometheus text, exit codes and refusals with
+    values frozen from the lab's own code;
+  - CI: the wheel check of the command before a release exists, without extras too.
+- Production promotion and the ONS PostgreSQL workflow (P6-7), copied from the lab at `41d96ff`
+  by `tools/extract.py` (nothing in this group differs from `3c77d31`):
+  - `promotion.neon` (the lab's `orchestration.neon_production`), the first module of the
+    `promotion` package, and `ons_pay.postgres_cli` (`orchestration.ons_pay_postgres_cli`);
+  - the `neon-production` and `ons-pay-postgres` commands;
+  - tests: the lab's production promotion and ONS PostgreSQL workflow tests, its live workflow
+    and PostgreSQL serving tests, behind `DPL_POSTGRES_SERVICE_LIVE`, and
+    `tests/test_lab_compatibility_promotion.py`, which compares the plan, status, schema
+    initialisation and GDP and ONS stage reports, the production writer's privilege checks, the
+    statements, publication attempts and index rows of an ONS publication, and both commands'
+    JSON, exit codes and refusals with values frozen from the lab's own code;
+  - docs: `docs/neon-production-promotion.md`;
+  - CI: the wheel check of the production plan and of both commands' refusals, without extras
+    too; the integration workflow runs the two live tests against their own Compose PostgreSQL.
+- Research refresh and archive adapters (P6-9), copied from the lab at `41d96ff` by
+  `tools/extract.py` (nothing in this group differs from `3c77d31`, nor from the lab's main at
+  `5282133`):
+  - the `research_refresh` and `archive` packages: `research_refresh.refresh` and
+    `research_refresh.cli` (the lab's `orchestration.research_refresh*`), `archive.adapters` and
+    `archive.adapters_cli` (`research.adapters*`), `archive.definitions`
+    (`research.definitions`, below) and `archive.cli` (new), the lakehouse's research-data
+    command with `models`, `archive-gdp` and `archive-ons` registered, as the lab's package root
+    registers them;
+  - the `research-data` and `research-refresh` commands;
+  - configuration: `configs/research-ingest/eu-engel-basic-needs.recipe.json` and
+    `portugal-gdp-population-revision.recipe.json`, which registry ingestion jobs name by their
+    path in this repository;
+  - tests: the lab's refresh tests; the adapters' part of its research catalogue tests;
+    `tests/test_gdp_deploy_live.py`, opt-in (`DPL_GDP_DEPLOY_TEST=1`), which 0.1.0 left in the
+    lab; `tests/support/generic_archive.py`, the lab's generic Silver test batch;
+    `tests/test_archive_definitions.py`, which builds the definitions as the lab does and checks
+    that they equal the frozen ones; and `tests/test_lab_compatibility_research_refresh.py`,
+    which compares refresh job identities and pins, refresh, verification and reuse reports, the
+    archive's objects and catalogue, refusals, both commands' JSON, the model definitions, the
+    adapters' manifests for an ONS vintage and a GDP deployment, and their Parquet checks with
+    values frozen from the lab's own code;
+  - CI: the wheel check of the lakehouse's definitions, of both commands' refusals and of
+    DuckDB's lazy loading; `gdp-resilience-ingestion.yml` runs the lab's complete deployment step
+    again (`test_gdp_deploy_live` and `test_research_catalog`, in a second disposable database),
+    and `integration.yml` runs `test_gdp_deploy_live` against its PostgreSQL service.
+
+### Changed
+
+- New dependency: `data-platform-lakehouse` 0.2.0 by Git tag, without extras; the lock adds it
+  at `5acef0c` and nothing else. It requires the core and connectors tags this package requires,
+  and two tags of one package cannot be installed together, so `tests/test_package.py` checks
+  that the pins agree. `tests/test_dependency_boundary.py` allows `data_platform_lakehouse`, and
+  pydantic, which FastAPI brings with the `serving` extra.
+- `tools/module_map.toml`: `[moves.P6-9]` also moves the lab's research definitions, adapters and
+  adapters command here, which the map had sent to the lakehouse (68 modules in all);
+  `[equivalents.P6-9]` rewrites imports of the eight lab modules that the lakehouse holds to its
+  modules; and `[test_support.P6-9]` maps the lab's generic-archive test helper to
+  `tests/support/`.
+- Docs: the links of `docs/ons-pay-alert-comparison-gates.md` and
+  `docs/ons-pay-history-alerting.md` to their example configurations point to `configs/` here,
+  and `docs/gdp-resilience-deployment.md` links to the production promotion page here.
+
+### Differs from data-platform-lab
+
+- **Drivers are imported where they are used.** The P6-5b modules import psycopg, DuckDB,
+  FastAPI and pydantic where they use them, so that every module imports without extras:
+  `ons_pay.api` defines its query types, models and response helper in `create_app`, unchanged.
+  Without DuckDB, `ons-pay-compare` fails when the comparison starts instead of naming the
+  serving extra, as `ons-pay-publish-plan` does, and `ons-pay-release` no longer names the
+  serving extra when it starts: the history reads and the validations run, and an action that
+  queries fails when it starts.
+- **The research archive and generic curation are the lakehouse's.** The P6-9 modules import the
+  lab's research catalogue, generic archive, raw inventory and mirror, registry, research command
+  and generic curation from `data-platform-lakehouse`, where every private helper they import has
+  the same name.
+- **The model definitions are the lakehouse's frozen v1 objects.** In `archive.definitions`,
+  `DEFINITIONS` and `unit` are those of `data_platform_lakehouse.archive.models_v1`, which its
+  research archive registers itself, instead of definitions built from the GDP and ONS modules,
+  which the archive registry would refuse as a second unit resolver for the same dataset IDs.
+  `ONS`, `columns`, `describe_models` and `register` are the lab's.
+- **Article contracts stay in the lab.** `research-data` offers `models`, `archive-gdp` and
+  `archive-ons`, not the lab's `resolve`; `tests/test_gdp_deploy_live.py` loads the archived
+  table by its exact pins instead of resolving an article contract, without the R client; and
+  the article contract test stays in the lab.
+- **Test fixtures and pages are neutral.** The production promotion tests use a neutral database
+  name, the refresh tests leave out the check of the private pilot job, and
+  `docs/neon-production-promotion.md` leaves out the lab's record of one inspection of its
+  databases. The research catalogue's own refusal tests went to the lakehouse.
+
+### Kept from data-platform-lab
+
+- The command names, and the production target labels `neon-prod-gdp` and `neon-prod-ons`.
+- The two research-ingest recipes and the three alert example configurations, byte for byte.
+- The behaviour of every module moved, frozen from the lab's own code in
+  `tests/test_lab_compatibility_*.py`.
 
 ## [0.1.0] - 2026-12-07
 
