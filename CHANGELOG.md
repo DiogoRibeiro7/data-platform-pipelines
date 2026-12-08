@@ -26,6 +26,10 @@ pull requests never edit the same lines.
   --provider` offers no provider here, `TIDB_DATABASE` is required, the default cache is
   connectors' and `raw-data --contract` finds no resolver, until a composition root registers
   its own.
+- `raw-data --contract` with no contract resolver registered exits with status 1, as the lab's
+  command does when resolution fails, and prints one line saying that a composition root must
+  register a resolver, instead of the lakehouse's uncaught `RegistryError`; every other error
+  propagates unchanged.
 - Stay in the lab, as neither connectors nor the lakehouse provides them: `benchmark`,
   `broker`, `iceberg`, `metadata`, `recovery`, `storage`, `stream` and `warehouse`.
 - Extras `mysql`, `tidb`, `motherduck`, `bigquery`, `firestore`, `gcp` and `parquet`: the
@@ -34,15 +38,17 @@ pull requests never edit the same lines.
   dependencies, and makes pyarrow an optional main dependency as well as a development one;
   DuckDB stays at 2.0.1 and pyarrow at 26.0.1.
 - Tests: `tests/test_composed_cli.py` (lazy imports, the wiring and a caller's own services,
-  failures without the wiring as connectors' own, unknown commands, no registration, and each
-  composed command against its own with no providers and with synthetic ones), and
+  failures without the wiring as connectors' own, unknown commands, `raw-data --contract` with
+  and without a contract resolver, no registration, and each composed command against its own
+  with no providers and with synthetic ones), and
   `tests/test_lab_compatibility_cli.py`, which compares every command's and operation's help,
   usage errors, exit statuses, refusals before any connection, and the provider commands'
   publication plans and local queries of a pinned table, with `motherduck query --parquet-out`,
   with values frozen from the lab's own code; the outcomes that the lab's registrations decide
   differ as documented, and a synthetic registration of the same kind restores them.
-- CI: the wheel check of every composed command's help, of the wiring and of connectors'
-  missing-driver messages, and wheel installs with the `tidb` and `gcp` extras.
+- CI: the wheel check of every composed command's help, of the wiring, of `raw-data
+  --contract` without a resolver and of connectors' missing-driver messages, and wheel installs
+  with the `tidb` and `gcp` extras.
 
 ## [0.2.0] - 2026-12-08
 

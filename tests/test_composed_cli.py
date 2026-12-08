@@ -25,6 +25,7 @@ import pytest
 from data_platform_connectors.cli import config as connectors_config
 from data_platform_connectors.cli import google, mongodb, motherduck, support, tidb
 from data_platform_connectors.providers import registry as providers
+from data_platform_core.config.extensions import RegistryError
 from data_platform_core.config.providers import Provider
 from data_platform_core.tables import PublicationError
 from data_platform_lakehouse.archive import partitioned_cli
@@ -32,6 +33,7 @@ from data_platform_lakehouse.archive.source import resolve_pinned_source
 from data_platform_lakehouse.curation import cli as curation_cli
 from data_platform_lakehouse.parquet.export import export_parquet
 from data_platform_lakehouse.raw import cli as raw_cli
+from data_platform_lakehouse.raw import extensions as raw_extensions
 from data_platform_lakehouse.raw import inventory_cli
 from support import generic_archive
 
@@ -397,6 +399,63 @@ def test_query_parquet_out_writes_through_the_lakehouse_s_export_and_only_with_t
     )
     assert (status, err) == (0, "")
     assert json.loads(out)["parquet"]["verified"] is True
+
+
+def test_raw_data_contract_without_a_resolver_exits_1_with_one_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The lakehouse's own command raises; the composed one says what is missing and exits 1."""
+    monkeypatch.setattr(raw_extensions, "_resolvers", [])
+    argv = ["--contract", str(tmp_path / "missing.json"), "--workspace", str(tmp_path)]
+    assert _outcome(_own("raw-data"), argv, tmp_path) == (
+        f"RegistryError: {composed.NO_CONTRACT_RESOLVER}",
+        "",
+        "",
+    )
+    assert _outcome(_composed("raw-data"), argv, tmp_path) == (
+        1,
+        "",
+        "No raw contract resolver is registered; a composition root, such as the lab, must "
+        "register one.\n",
+    )
+
+
+def test_raw_data_contract_with_a_resolver_is_the_lakehouse_s_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def contracts(resolver: object, files: tuple[Path, ...], workspace: Path) -> dict[str, object]:
+        return {"contracts": [path.name for path in files], "workspace": workspace.name}
+
+    monkeypatch.setattr(raw_extensions, "_resolvers", [])
+    raw_extensions.register_contract_resolver(contracts)
+    argv = ["--contract", str(tmp_path / "example.json"), "--workspace", str(tmp_path)]
+    own = _outcome(_own("raw-data"), argv, tmp_path)
+    assert _outcome(_composed("raw-data"), argv, tmp_path) == own
+    assert own[0] == 0 and json.loads(own[1]) == {
+        "contracts": ["example.json"],
+        "workspace": tmp_path.name,
+    }
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        RegistryError("A raw contract resolver is already registered."),
+        ValueError(composed.NO_CONTRACT_RESOLVER),
+        RuntimeError("example"),
+    ],
+    ids=repr,
+)
+def test_raw_data_lets_every_other_error_through(
+    error: Exception, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(argv: list[str] | None = None, *, environ: Mapping[str, str] | None = None) -> None:
+        raise error
+
+    monkeypatch.setattr(raw_cli, "main", fail)
+    with pytest.raises(type(error)) as raised:
+        composed.raw_data_main(["--contract", "example.json", "--workspace", "."])
+    assert raised.value is error
 
 
 @pytest.mark.parametrize("name", [*LAB_ONLY, "no-such-command"])

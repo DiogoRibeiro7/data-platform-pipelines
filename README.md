@@ -275,7 +275,10 @@ its source contracts. So, until a composition root registers the same, four outc
 the lab's (`tests/test_lab_compatibility_cli.py`): the `--provider` choices of `config quota`
 are the registered providers, none here; `TIDB_DATABASE` is a required setting, as in
 connectors; the default `--cache-root` is connectors' own; and `raw-data --contract` finds no
-contract resolver, since the lab's source contracts stay in the lab.
+contract resolver, since the lab's source contracts stay in the lab. It then exits with status
+1, as the lab's command does when resolution fails, with one line saying that no raw contract
+resolver is registered and that a composition root must register one; the lakehouse's own
+command raises its `RegistryError` instead.
 
 Eight commands of the lab's command line stay in the lab, since neither connectors nor the
 lakehouse provides them: `benchmark`, `broker`, `iceberg` (the lakehouse has the Iceberg

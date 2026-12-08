@@ -34,7 +34,9 @@ outcomes show; this package registers none. Those outcomes, and only those, diff
 * The lab sets connectors' default ``--cache-root`` of the provider commands to its research
   cache; here it is connectors' own.
 * The lab registers the resolver of its source contracts, which ``raw-data --contract`` uses;
-  those contracts stay in the lab, so here the lakehouse's command finds none registered.
+  those contracts stay in the lab, so here none is registered. Both exit with status 1: the lab
+  because its resolver cannot read a missing contract, and this package because there is no
+  resolver, which its one line of standard error says instead of the lab's resolution failure.
 
 The lab also sets the seeds of the MongoDB and MotherDuck probe vectors, which only probes of a
 live database use. ``test_registering_what_the_lab_registers_restores_every_outcome`` registers
@@ -64,6 +66,7 @@ from data_platform_lakehouse.raw import extensions as raw_extensions
 from data_platform_lakehouse.raw.mirror import RawResolver
 from support import generic_archive
 
+from data_platform_pipelines.cli import composed
 from data_platform_pipelines.cli import main as dispatcher
 
 pytest.importorskip("duckdb")
@@ -2192,8 +2195,9 @@ REGISTERED: dict[str, Any] = {
     },
     "default cache root": [".cache/data-platform-connectors/sources"],
     "raw-data --contract <scratch>/missing.json --workspace <scratch>": {
-        "status": "RegistryError: No raw contract resolver is registered.",
-        "stderr": "",
+        "status": 1,
+        "stderr": "No raw contract resolver is registered; a composition root, such as the lab, "
+        "must register one.\n",
         "stdout": "",
     },
     "tidb check --role reader": {
@@ -2371,12 +2375,13 @@ def test_the_outcomes_that_differ_differ_only_by_the_lab_s_registrations() -> No
     assert EXPECTED["default cache root"] == [LAB_CACHE]
     assert REGISTERED["default cache root"] == [CONNECTORS_CACHE]
     contract = "raw-data --contract <scratch>/missing.json --workspace <scratch>"
-    assert EXPECTED[contract]["status"] == 1
-    assert REGISTERED[contract] == {
-        "status": "RegistryError: No raw contract resolver is registered.",
-        "stderr": "",
-        "stdout": "",
-    }
+    lab, here = EXPECTED[contract], REGISTERED[contract]
+    assert lab["status"] == here["status"] == 1
+    assert lab["stdout"] == here["stdout"] == ""
+    assert (
+        lab["stderr"] == "Raw resolution failed; check the trusted pin, cache and mirror access.\n"
+    )
+    assert here["stderr"] == composed.NO_CONTRACT_RESOLVER_LINE
     for name in REGISTERED:
         if name.startswith("tidb "):
             lab, here = EXPECTED[name]["stdout"], REGISTERED[name]["stdout"]

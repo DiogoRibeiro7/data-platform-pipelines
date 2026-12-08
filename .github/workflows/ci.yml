@@ -730,6 +730,14 @@ jobs:
                   result = composed(*arguments)
                   assert result.returncode == 4, (arguments, result)
                   assert "Pinned catalogue is not in the offline cache." in result.stdout, result
+              # No raw contract resolver is registered here: one line and status 1, no traceback.
+              contract = [os.path.join(home, "missing.json"), "--workspace", home]
+              result = composed("raw-data", "--contract", *contract)
+              assert result.returncode == 1, result
+              assert result.stderr == (
+                  "No raw contract resolver is registered; a composition root, such as the lab, "
+                  "must register one.\n"
+              ), result
               for driver, arguments, settings, message in (
                   (
                       "pymysql",

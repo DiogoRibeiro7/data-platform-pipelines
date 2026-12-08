@@ -19,12 +19,23 @@ lakehouse commands never do, so importing the dispatcher changes nothing in conn
 Nothing here registers a provider, sets a deployment's default or reads an environment file.
 The provider commands read the providers that a composition root has installed in connectors'
 registry (:func:`data_platform_connectors.providers.registry.install_providers`) before it runs a
-command, and their settings from the environment, exactly as connectors' own commands do.
+command, and their settings from the environment, exactly as connectors' own commands do. The
+one difference from the lakehouse's own commands is ``raw-data --contract`` with no contract
+resolver registered: it exits 1 with one line that says so (:func:`raw_data_main`).
 """
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Mapping
+
+NO_CONTRACT_RESOLVER = "No raw contract resolver is registered."
+"""The lakehouse's :class:`RegistryError` message when ``raw-data --contract`` finds none."""
+NO_CONTRACT_RESOLVER_LINE = (
+    "No raw contract resolver is registered; a composition root, such as the lab, must register "
+    "one.\n"
+)
+"""What ``raw-data --contract`` prints to standard error then, before it exits with status 1."""
 
 
 def install_lakehouse_services() -> None:
@@ -127,11 +138,21 @@ def raw_data_main(
     ``--contract`` resolves a batch through the contract resolver that a higher layer registers
     in :data:`data_platform_lakehouse.raw.extensions.CONTRACT_RESOLVERS`. The lab's package root
     registers its source contracts' resolver; those contracts stay in the lab, so none is
-    registered here and ``--contract`` fails as the lakehouse's command does without one.
+    registered here unless a composition root registers one. Without one, the lakehouse's
+    command raises a :class:`RegistryError`; here ``--contract`` prints one line that says so
+    instead and exits with status 1, the lab's status when resolution fails. Every other error,
+    another :class:`RegistryError` included, propagates unchanged.
     """
+    from data_platform_core.config.extensions import RegistryError
     from data_platform_lakehouse.raw.cli import main
 
-    main(argv, environ=environ)
+    try:
+        main(argv, environ=environ)
+    except RegistryError as error:
+        if str(error) != NO_CONTRACT_RESOLVER:
+            raise
+        sys.stderr.write(NO_CONTRACT_RESOLVER_LINE)
+        raise SystemExit(1) from None
 
 
 def raw_inventory_main(
