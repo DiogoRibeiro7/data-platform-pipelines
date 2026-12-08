@@ -55,6 +55,28 @@ def read_job(path: Path) -> dict[str, str]:
     return job
 
 
+def check_catalog(catalog_path: Path, items: list[dict[str, object]], commit: str) -> None:
+    """Refuse a registry commit whose generated catalogue does not list its dataset folders.
+
+    The registry regenerates datasets/catalog.json on main after each merge, so a commit on a pull
+    request branch, or a merge commit before that regeneration, has folders the catalogue omits.
+    """
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    entries = catalog.get("datasets") if isinstance(catalog, dict) else None
+    if not isinstance(entries, list):
+        raise SystemExit(f"datasets/catalog.json at {commit} has no dataset list")
+    listed = {entry.get("id") for entry in entries if isinstance(entry, dict)}
+    present = {item["dataset_id"] for item in items}
+    if listed != present:
+        unlisted = ", ".join(sorted(str(name) for name in present - listed)) or "none"
+        empty = ", ".join(sorted(str(name) for name in listed - present)) or "none"
+        raise SystemExit(
+            f"datasets/catalog.json at {commit} does not match the dataset folders "
+            f"(not listed: {unlisted}; listed without files: {empty}). Pin a registry main "
+            "commit from after Actions committed 'Regenerate registry catalogues and reports'."
+        )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--job", type=Path, required=True)
@@ -83,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.modules[spec.name] = mirror
     spec.loader.exec_module(mirror)
     items = mirror.inventory(registry)
+    check_catalog(registry / "datasets" / "catalog.json", items, commit)
     document = mirror.manifest(items, commit)
     committed = dt.datetime.fromisoformat(_git(registry, "show", "-s", "--format=%cI", commit))
     document["generated_at"] = committed.astimezone(dt.UTC).replace(microsecond=0).isoformat()

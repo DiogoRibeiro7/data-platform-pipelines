@@ -7,11 +7,14 @@ packaged SQL it is computed from, ``serving/postgres_service.py``), every statem
 sends, the guard files of the local run guard and the inventory and cache that
 ``scripts/registry_ingest_inputs.py`` prepares must not change when the lab starts importing
 these modules from here: stored receipts are compared with new ones, and PostgreSQL databases
-already hold the ledger. Every expected value below was computed by running the lab's own code
-at ``SOURCE_COMMIT`` (a ``git archive`` export, with DataExcept 1.2.0, DuckDB 2.0.1 and pyarrow
-26.0.1, on Python 3.13), and frozen here. The scenario code is shared: it is the code that ran
-against the lab. Clocks and run identifiers are fixed, HTTP and PostgreSQL are recording
-stand-ins, Git checkouts are built with fixed commits, and every input is a neutral example.
+already hold the ledger. Every expected value below was computed by running the lab's own code at
+``SOURCE_COMMIT`` (a ``git archive`` export, with DataExcept 1.2.0, DuckDB 2.0.1 and pyarrow
+26.0.1, on Python 3.13), and frozen here. The ``inputs`` group is the exception: since 0.4.1 it is
+frozen from the lab's ``scripts/registry_ingest_inputs.py`` at ``INPUTS_COMMIT``, which has the
+catalogue guard, so its stand-in registry lists its datasets as a real registry does. The scenario
+code is shared: it is the code that ran against the lab. Clocks and run identifiers are fixed, HTTP
+and PostgreSQL are recording stand-ins, Git checkouts are built with fixed commits, and every input
+is a neutral example.
 """
 
 from __future__ import annotations
@@ -46,6 +49,9 @@ from data_platform_pipelines.registry import handoff as registry_handoff
 from data_platform_pipelines.serving import postgres_service, postgres_service_cli
 
 SOURCE_COMMIT = "3c77d3129c0fd0676b63c0ffa518bc9b7d261211"
+# The lab commit the inputs group is frozen from (0.4.1): b06d14e added check_catalog to
+# scripts/registry_ingest_inputs.py, and the file is the same blob here and at this commit.
+INPUTS_COMMIT = "d3ca18a046bf14596ca9c1464647555a124f8d44"
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "registry_ingest_inputs.py"
 
 
@@ -970,6 +976,7 @@ def inventory(root):
         if path.is_file() and path.name != "catalog.json":
             body = path.read_bytes()
             items.append({
+                "dataset_id": path.relative_to(root).parts[1],
                 "path": path.relative_to(root).as_posix(),
                 "sha256": hashlib.sha256(body).hexdigest(),
                 "size": len(body),
@@ -982,6 +989,10 @@ def manifest(items, commit):
 '''
 
 
+# The registry's generated catalogue, listing both dataset folders (the guard of 0.4.1).
+CATALOG = b'{"datasets": [{"id": "example-a"}, {"id": "example-b"}], "schema_version": 1}\n'
+
+
 def inputs_scenarios(modules: Any, scratch: Path) -> dict[str, Any]:
     """The inventory, cache and summary that ``registry_ingest_inputs.py`` prepares."""
     inputs = modules.inputs
@@ -992,7 +1003,7 @@ def inputs_scenarios(modules: Any, scratch: Path) -> dict[str, Any]:
         {
             first: b"a,b\n1,2\n",
             second: b"c\n3\n",
-            "datasets/catalog.json": b'{"datasets": []}\n',
+            "datasets/catalog.json": CATALOG,
             "scripts/mirror_to_r2.py": MIRROR_SCRIPT.encode("utf-8"),
         },
         "Example registry",
@@ -1075,6 +1086,29 @@ def inputs_scenarios(modules: Any, scratch: Path) -> dict[str, Any]:
     (registry / "datasets" / "untracked.csv").unlink()
     (registry / first).write_bytes(b"a,b\n1,9\n")
     refusals.append(_outcome(lambda: inputs.main(arguments())))
+    # A registry commit whose catalogue predates one of its dataset folders (0.4.1).
+    stale = scratch / "stale-registry"
+    stale_commit = _checkout(
+        stale,
+        {
+            first: b"a,b\n1,2\n",
+            second: b"c\n3\n",
+            "datasets/catalog.json": b'{"datasets": [{"id": "example-a"}], "schema_version": 1}\n',
+            "scripts/mirror_to_r2.py": MIRROR_SCRIPT.encode("utf-8"),
+        },
+        "Example registry",
+    )
+    stale_job = _write(
+        scratch / "stale.job.json",
+        {
+            "schema_version": 1,
+            "registry_commit": stale_commit,
+            "recipe": "configs/example.recipe.json",
+        },
+    )
+    refusals.append(
+        _outcome(lambda: inputs.main(arguments(stale_job, stale))).replace(stale_commit, "<stale>")
+    )
     results["refusals"] = [line.replace(commit, "<commit>") for line in refusals]
     return results
 
@@ -1096,7 +1130,8 @@ def scenarios(modules: Any, scratch: Path) -> dict[str, Any]:
     return results
 
 
-# Frozen values, computed by the scenario code above from the lab at SOURCE_COMMIT.
+# Frozen values, computed by the scenario code above from the lab at SOURCE_COMMIT; the inputs
+# group from the lab at INPUTS_COMMIT.
 
 FROZEN: dict[str, Any] = {
     "cli": {
@@ -2003,7 +2038,7 @@ FROZEN: dict[str, Any] = {
                 "d1be73dc2616aa33014f8fae6fc749ad137a3502419ea329c83335971d925094",
             ],
         ],
-        "commit": "aef36df5ff0a5775521d967d6562a7dec0f38f11",
+        "commit": "2f5da7a407af246303058ff08e4b0e136b1a4df5",
         "first_run": {
             "status": 0,
             "stderr": "",
@@ -2013,7 +2048,7 @@ FROZEN: dict[str, Any] = {
                 "inventory": "work/expected-mirror.json",
                 "inventory_files": 2,
                 "recipe": "platform/configs/example.recipe.json",
-                "registry_commit": "aef36df5ff0a5775521d967d6562a7dec0f38f11",
+                "registry_commit": "2f5da7a407af246303058ff08e4b0e136b1a4df5",
                 "seeded": 2,
                 "tables": [
                     "example-a",
@@ -2022,35 +2057,36 @@ FROZEN: dict[str, Any] = {
             },
         },
         "inventory": (
-            '{"files": [{"path": "datasets/example-a/raw/a.csv", "sha256": '
-            '"492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b747'
-            '0", "size": 8}, {"path": "datasets/example-b/derived/b.csv", '
-            '"sha256": "d1be73dc2616aa33014f8fae6fc749ad137a3502419ea329c8333'
-            '5971d925094", "size": 4}], "generated_at": '
-            '"2026-01-01T00:00:00+00:00", "registry_commit": '
-            '"aef36df5ff0a5775521d967d6562a7dec0f38f11", "schema_version": 1}'
+            '{"files": [{"dataset_id": "example-a", "path": "datasets/example'
+            '-a/raw/a.csv", "sha256": "492d5ea496056f1a6a6592241032fab764c321'
+            '596317930b4fa0e1e8bc3b7470", "size": 8}, {"dataset_id": "example'
+            '-b", "path": "datasets/example-b/derived/b.csv", "sha256": "d1be'
+            '73dc2616aa33014f8fae6fc749ad137a3502419ea329c83335971d925094", "'
+            'size": 4}], "generated_at": "2026-01-01T00:00:00+00:00", "regist'
+            'ry_commit": "2f5da7a407af246303058ff08e4b0e136b1a4df5", "schema_'
+            'version": 1}'
         ),
-        "inventory_sha256": "a8bcd7d6e715afc8eb52a234cc48e7746a4f8562d63a01b4179d737dfd000c88",
+        "inventory_sha256": "169e663b06d6dbba481c2c96eec1cffa3c127a9b971cac9888df0be6bb582d0f",
         "job_refusals": [
             (
-                "SystemExit: <job>: expected schema_version 1, a full "
-                "registry_commit and a recipe path"
+                "SystemExit: <job>: expected schema_version 1, a full registry_co"
+                "mmit and a recipe path"
             ),
             (
-                "SystemExit: <job>: expected schema_version 1, a full "
-                "registry_commit and a recipe path"
+                "SystemExit: <job>: expected schema_version 1, a full registry_co"
+                "mmit and a recipe path"
             ),
             (
-                "SystemExit: <job>: expected schema_version 1, a full "
-                "registry_commit and a recipe path"
+                "SystemExit: <job>: expected schema_version 1, a full registry_co"
+                "mmit and a recipe path"
             ),
             (
-                "SystemExit: <job>: expected schema_version 1, a full "
-                "registry_commit and a recipe path"
+                "SystemExit: <job>: expected schema_version 1, a full registry_co"
+                "mmit and a recipe path"
             ),
             (
-                "SystemExit: <job>: expected schema_version 1, a full "
-                "registry_commit and a recipe path"
+                "SystemExit: <job>: expected schema_version 1, a full registry_co"
+                "mmit and a recipe path"
             ),
         ],
         "refusals": [
@@ -2058,6 +2094,12 @@ FROZEN: dict[str, Any] = {
             "SystemExit: datasets/x.csv is not a canonical file at <commit>",
             "SystemExit: Registry checkout has local changes",
             "SystemExit: Registry checkout has local changes",
+            (
+                "SystemExit: datasets/catalog.json at <stale> does not match the "
+                "dataset folders (not listed: example-b; listed without files: no"
+                "ne). Pin a registry main commit from after Actions committed 'Re"
+                "generate registry catalogues and reports'."
+            ),
         ],
         "second_run": {
             "status": 0,
@@ -2068,7 +2110,7 @@ FROZEN: dict[str, Any] = {
                 "inventory": "work/expected-mirror.json",
                 "inventory_files": 2,
                 "recipe": "platform/configs/example.recipe.json",
-                "registry_commit": "aef36df5ff0a5775521d967d6562a7dec0f38f11",
+                "registry_commit": "2f5da7a407af246303058ff08e4b0e136b1a4df5",
                 "seeded": 0,
                 "tables": [
                     "example-a",
