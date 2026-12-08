@@ -16,12 +16,12 @@ one pull request per group of modules, each copied by [`tools/extract.py`](tools
 and what changed. Its design and the migration it belongs to are described in the
 [data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
 
-Status: version 0.2.0 holds registry ingestion and the foundations, the GDP resilience data path
+Status: version 0.3.0 holds registry ingestion and the foundations, the GDP resilience data path
 with its serving and deployment, ONS pay curation, refresh, monitoring, publication, serving,
 releases and alerting, promotion to production databases, the economic dashboard bundle, the
-research refresh and archive adapters, and the documents (P6-1 to P6-9 and P6-D; see
-[CHANGELOG.md](CHANGELOG.md)). The composed command line (P6-10), the last group listed under
-[Modules](#modules), is on `main` and not yet in a released version.
+research refresh and archive adapters, the composed command line and the documents (P6-1 to
+P6-10 and P6-D; see [CHANGELOG.md](CHANGELOG.md)): every group listed under
+[Modules](#modules).
 
 ## Import direction
 
@@ -46,9 +46,8 @@ project, bucket or host names.
 ## Modules
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
-here. Bold rows group them by the pull request that moves them; a group with no rows below it
-has not arrived yet. Version 0.2.0 holds every group but P6-10, which is on `main` and not yet
-released.
+here. Bold rows group them by the pull request that moved them, or for P6-10, which moves no
+module, that composed its commands. Version 0.3.0 holds every group.
 
 | Module | Contents |
 |---|---|
@@ -232,11 +231,11 @@ data-platform-pipelines <command> [arguments ...]
 ```
 
 The commands keep the names they have in the lab's `data-platform-lab` command line, and each
-arrives with the pull request that moves its module, or for the composed commands below, that
-composes it (the comments in [`cli/main.py`](src/data_platform_pipelines/cli/main.py) list
+arrived with the pull request that moved its module, or for the composed commands below, that
+composed it (the comments in [`cli/main.py`](src/data_platform_pipelines/cli/main.py) list
 them). The dispatcher imports a command's module only when that command runs, so `--help` never
-loads a driver. An unknown command exits with status 2 and lists the commands there are (36 on
-`main`, 25 in version 0.2.0; shortened here):
+loads a driver. An unknown command exits with status 2 and lists the commands there are (36 in
+version 0.3.0; shortened here):
 
 ```text
 data-platform-pipelines: error: unknown command 'no-such-command'. Commands: bigquery, config, ..., research-refresh, tidb.
@@ -355,7 +354,7 @@ Releases are annotated Git tags `vX.Y.Z` on `main`; there is no PyPI release
 ([ADR 0002](https://github.com/DiogoRibeiro7/data-platform-lab/blob/main/docs/architecture/adr/0002-package-distribution.md)).
 Depend on a tag, and your lockfile records the resolved commit. The package depends on
 `data-platform-core`, `data-platform-connectors` and `data-platform-lakehouse` by Git tag as well
-(`v0.2.0` of each in version 0.2.0), so installing it needs Git and access to GitHub, and a
+(`v0.2.0` of each in version 0.3.0), so installing it needs Git and access to GitHub, and a
 project that also depends on core, connectors or the lakehouse must pin the same tags, since two
 tags of one package cannot be installed together.
 
@@ -363,16 +362,16 @@ Poetry:
 
 ```toml
 [tool.poetry.dependencies]
-data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.2.0" }
-# or, with drivers as extras (any of analytics, serving, postgresql, mongodb, s3):
-# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.2.0", extras = ["serving"] }
+data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.3.0" }
+# or, with drivers as extras (any of analytics, serving, postgresql, mongodb, s3, mysql, tidb, motherduck, bigquery, firestore, gcp, parquet):
+# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.3.0", extras = ["serving"] }
 ```
 
 pip:
 
 ```sh
-pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.2.0"
-pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.2.0"
+pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.3.0"
+pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.3.0"
 ```
 
 Python 3.11 to 3.14.
