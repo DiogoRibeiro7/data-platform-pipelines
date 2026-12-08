@@ -21,7 +21,7 @@ with its serving and deployment, ONS pay curation, refresh, monitoring, publicat
 releases and alerting, promotion to production databases, the economic dashboard bundle, the
 research refresh and archive adapters, and the documents (P6-1 to P6-9 and P6-D; see
 [CHANGELOG.md](CHANGELOG.md)). The composed command line (P6-10), the last group listed under
-[Modules](#modules), arrives with its pull request.
+[Modules](#modules), is on `main` and not yet in a released version.
 
 ## Import direction
 
@@ -47,7 +47,8 @@ project, bucket or host names.
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
 here. Bold rows group them by the pull request that moves them; a group with no rows below it
-has not arrived yet. Version 0.2.0 holds every group but P6-10.
+has not arrived yet. Version 0.2.0 holds every group but P6-10, which is on `main` and not yet
+released.
 
 | Module | Contents |
 |---|---|
@@ -164,9 +165,10 @@ extra names. Because connectors' `s3` and `postgresql` extras are requirements o
 as they are of the lab, boto3 and psycopg are always installed and these two extras add nothing
 yet; they declare the driver for the modules here that import it themselves, since the boundary
 test accepts a driver only if an extra of this package installs it. DuckDB 2.0.0 is excluded
-because MotherDuck rejects it. `poetry.lock` pins DuckDB 2.0.1 and, in the development group,
-pyarrow 26.0.1, the versions the lab locks: manifests that record an engine version must not
-change when a pipeline moves here. No module imports pyarrow.
+because MotherDuck rejects it. `poetry.lock` pins DuckDB 2.0.1 and pyarrow 26.0.1 (in the
+development group, and from P6-10 in the extras that install it), the versions the lab locks:
+manifests that record an engine version must not change when a pipeline moves here. No module
+imports pyarrow.
 
 The extras from `mysql` to `parquet` (P6-10) are those of connectors' provider commands:
 each installs what connectors' extra of the same name installs, with connectors' constraints
@@ -230,14 +232,14 @@ data-platform-pipelines <command> [arguments ...]
 ```
 
 The commands keep the names they have in the lab's `data-platform-lab` command line, and each
-arrives with the pull request that moves its module (the comments in
-[`cli/main.py`](src/data_platform_pipelines/cli/main.py) list them). The dispatcher imports a
-command's module only when that command runs, so `--help` never loads a driver. An unknown
-command exits with status 2 and lists the commands there are (25 in version 0.2.0, shortened
-here):
+arrives with the pull request that moves its module, or for the composed commands below, that
+composes it (the comments in [`cli/main.py`](src/data_platform_pipelines/cli/main.py) list
+them). The dispatcher imports a command's module only when that command runs, so `--help` never
+loads a driver. An unknown command exits with status 2 and lists the commands there are (36 on
+`main`, 25 in version 0.2.0; shortened here):
 
 ```text
-data-platform-pipelines: error: unknown command 'no-such-command'. Commands: gdp-resilience-deploy, gdp-resilience-gold, ..., research-data, research-refresh.
+data-platform-pipelines: error: unknown command 'no-such-command'. Commands: bigquery, config, ..., research-refresh, tidb.
 ```
 
 ### Composed commands
