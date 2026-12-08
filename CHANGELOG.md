@@ -5,6 +5,14 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/registry_ingest_inputs.py` refuses a registry commit whose generated
+  `datasets/catalog.json` does not list exactly its dataset folders, and names the missing
+  ones, as the lab's script has since `b06d14e`. Before, such a commit (a pull request branch
+  commit, or a merge before the registry's "Regenerate registry catalogues and reports")
+  failed later, in curation, with a generic message.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed

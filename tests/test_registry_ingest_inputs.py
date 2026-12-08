@@ -48,3 +48,23 @@ def test_valid_job_is_read(tmp_path: Path) -> None:
 def test_invalid_job_is_refused(tmp_path: Path, overrides: dict[str, object]) -> None:
     with pytest.raises(SystemExit):
         _module().read_job(_job(tmp_path, **overrides))
+
+
+def _catalog(tmp_path: Path, ids: list[str]) -> Path:
+    path = tmp_path / "catalog.json"
+    path.write_text(
+        json.dumps({"schema_version": 1, "datasets": [{"id": name} for name in ids]}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_catalogue_listing_every_folder_is_accepted(tmp_path: Path) -> None:
+    items: list[dict[str, object]] = [{"dataset_id": "a"}, {"dataset_id": "a"}, {"dataset_id": "b"}]
+    _module().check_catalog(_catalog(tmp_path, ["a", "b"]), items, "c" * 40)
+
+
+def test_stale_catalogue_names_the_missing_dataset(tmp_path: Path) -> None:
+    items: list[dict[str, object]] = [{"dataset_id": "a"}, {"dataset_id": "new-snapshot"}]
+    with pytest.raises(SystemExit, match=r"not listed: new-snapshot.*Regenerate registry"):
+        _module().check_catalog(_catalog(tmp_path, ["a"]), items, "c" * 40)

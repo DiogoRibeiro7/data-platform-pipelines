@@ -521,3 +521,17 @@ target whose content is identical. The lab keeps its pages until its cleanup pha
 | `docs/examples/ons-pay-health-dashboard.json` | `docs/examples/ons-pay-health-dashboard.json` | copied byte-for-byte |
 | `docs/examples/ons-pay-ops.crontab.example` | `docs/examples/ons-pay-ops.crontab.example` | copied byte-for-byte |
 | `README.md`, `CHANGELOG.md` | - | new in P6-0; this pull request adds the README's Documentation section and fills its CHANGELOG section |
+
+## 0.4.1 The registry catalogue guard
+
+The lab added a guard to `scripts/registry_ingest_inputs.py` after the source commit, in
+`b06d14e0271310971ab6c53c39d72d8971971dad` ("Pin pay-gap-decomposition to the regenerated
+registry main"): `check_catalog` refuses a registry commit whose `datasets/catalog.json` does not
+list exactly its dataset folders, and names the missing ones. Nothing else in the script changed
+since the source commit, and nothing since `b06d14e` up to the lab's main at
+`d3ca18a046bf14596ca9c1464647555a124f8d44`.
+
+| File here | Original path at `b06d14e` | Treatment |
+|---|---|---|
+| `scripts/registry_ingest_inputs.py` | `scripts/registry_ingest_inputs.py` | copied byte-for-byte: the file equals the lab's at `b06d14e` and at `d3ca18a` |
+| `tests/test_registry_ingest_inputs.py` | `python/tests/test_registry_ingest_inputs.py` | the two tests `b06d14e` added, and their `_catalog` helper, copied unchanged; the P6-1 adaptation (`parents[1]`) stays |
