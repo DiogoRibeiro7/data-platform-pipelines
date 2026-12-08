@@ -13,6 +13,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 
 import data_platform_pipelines
 
@@ -53,6 +54,10 @@ DRIVERS = (
     "botocore",
     "s3transfer",
     "pyarrow",
+    # P6-10 Composed CLI: the drivers of connectors' provider commands
+    "pymysql",
+    "google",
+    "grpc",
 )
 """Drivers and SDKs that pipelines use, or may use, only when a command needs them."""
 
@@ -111,21 +116,60 @@ def test_the_distribution_requires_the_lakehouse_by_tag_with_the_same_core_and_c
 
 def test_the_distribution_offers_every_planned_extra_with_the_lab_s_constraints() -> None:
     assert _requirement("duckdb") == [
-        'duckdb (>=2.0.1,<3.0) ; extra == "analytics" or extra == "serving"'
+        "duckdb (>=2.0.1,<3.0) ; "
+        'extra == "analytics" or extra == "serving" or extra == "motherduck"'
     ]
     assert _requirement("fastapi") == ['fastapi (>=0.120,<1.0) ; extra == "serving"']
     assert _requirement("uvicorn") == ['uvicorn (>=0.38,<1.0) ; extra == "serving"']
     assert _requirement("psycopg") == ['psycopg[binary] (>=3.2,<4.0) ; extra == "postgresql"']
     assert _requirement("pymongo") == ['pymongo (>=4.10,<5.0) ; extra == "mongodb"']
     assert _requirement("boto3") == ['boto3 (>=1.40,<2.0) ; extra == "s3"']
+    assert _requirement("pymysql") == ['pymysql (>=1.1,<2.0) ; extra == "mysql" or extra == "tidb"']
+    assert _requirement("google-") == [
+        'google-auth (>=2.40,<3.0) ; extra == "bigquery" or extra == "firestore" or extra == "gcp"',
+        'google-cloud-bigquery (>=3.30,<4.0) ; extra == "bigquery" or extra == "gcp"',
+        'google-cloud-firestore (>=2.20,<3.0) ; extra == "firestore" or extra == "gcp"',
+    ]
+    assert _requirement("pyarrow") == [
+        "pyarrow (>=17.0.0) ; "
+        'extra == "motherduck" or extra == "bigquery" or extra == "gcp" or extra == "parquet"'
+    ]
     metadata = importlib.metadata.metadata(DISTRIBUTION)
     assert sorted(metadata.get_all("Provides-Extra") or []) == [
         "analytics",
+        "bigquery",
+        "firestore",
+        "gcp",
         "mongodb",
+        "motherduck",
+        "mysql",
+        "parquet",
         "postgresql",
         "s3",
         "serving",
+        "tidb",
     ]
+
+
+def test_each_connectors_extra_here_installs_what_connectors_extra_installs() -> None:
+    """P6-10: the provider commands need connectors' extras. Poetry cannot add extras to a
+    required dependency, so each extra here names the drivers of connectors' extra of the same
+    name, with connectors' constraints; ``tidb`` (the lab's name) is connectors' ``mysql``."""
+
+    def drivers(distribution: str, extra: str) -> set[str]:
+        found = set()
+        for item in importlib.metadata.requires(distribution) or []:
+            requirement = Requirement(item)
+            if requirement.marker is not None and requirement.marker.evaluate({"extra": extra}):
+                extras = ",".join(sorted(requirement.extras))
+                found.add(f"{requirement.name.lower()}[{extras}]{requirement.specifier}")
+        return found
+
+    extras = {name: name for name in ("bigquery", "firestore", "gcp", "motherduck", "mysql")}
+    extras |= {name: name for name in ("parquet", "mongodb", "postgresql", "s3")}
+    for ours, theirs in {**extras, "tidb": "mysql"}.items():
+        assert drivers(DISTRIBUTION, ours), ours
+        assert drivers(DISTRIBUTION, ours) == drivers("data-platform-connectors", theirs), ours
 
 
 def test_the_lock_holds_the_lab_s_engine_versions() -> None:

@@ -57,7 +57,18 @@ _COMMANDS: dict[str, tuple[str, str]] = {
     # P6-9 Research refresh
     "research-data": ("data_platform_pipelines.archive.cli", "main"),
     "research-refresh": ("data_platform_pipelines.research_refresh.cli", "main"),
-    # P6-10 Composed CLI: the provider commands
+    # P6-10 Composed CLI: the provider commands, and the lakehouse's
+    "bigquery": ("data_platform_pipelines.cli.composed", "bigquery_main"),
+    "config": ("data_platform_pipelines.cli.composed", "config_main"),
+    "firestore": ("data_platform_pipelines.cli.composed", "firestore_main"),
+    "gcp": ("data_platform_pipelines.cli.composed", "gcp_main"),
+    "generic-curate": ("data_platform_pipelines.cli.composed", "generic_curate_main"),
+    "mongodb": ("data_platform_pipelines.cli.composed", "mongodb_main"),
+    "motherduck": ("data_platform_pipelines.cli.composed", "motherduck_main"),
+    "partitioned-data": ("data_platform_pipelines.cli.composed", "partitioned_data_main"),
+    "raw-data": ("data_platform_pipelines.cli.composed", "raw_data_main"),
+    "raw-inventory": ("data_platform_pipelines.cli.composed", "raw_inventory_main"),
+    "tidb": ("data_platform_pipelines.cli.composed", "tidb_main"),
 }
 
 

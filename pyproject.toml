@@ -31,6 +31,14 @@ uvicorn = { version = ">=0.38,<1.0", optional = true }
 psycopg = { version = ">=3.2,<4.0", extras = ["binary"], optional = true }
 pymongo = { version = ">=4.10,<5.0", optional = true }
 boto3 = { version = ">=1.40,<2.0", optional = true }
+# P6-10 Composed CLI: the drivers of the connectors provider commands, with connectors' (and the
+# lab's) constraints, each behind an extra named after connectors' extra that installs it. This
+# package imports none of them (tests/test_dependency_boundary.py).
+pymysql = { version = ">=1.1,<2.0", optional = true }
+google-auth = { version = ">=2.40,<3.0", optional = true }
+google-cloud-bigquery = { version = ">=3.30,<4.0", optional = true }
+google-cloud-firestore = { version = ">=2.20,<3.0", optional = true }
+pyarrow = { version = ">=17.0.0", optional = true }
 
 [tool.poetry.extras]
 analytics = ["duckdb"]
@@ -38,6 +46,16 @@ serving = ["duckdb", "fastapi", "uvicorn"]
 postgresql = ["psycopg"]
 mongodb = ["pymongo"]
 s3 = ["boto3"]
+# P6-10 Composed CLI: connectors' extras of the same names, and tidb, the lab's name for mysql,
+# which connectors' missing-driver message names. The provider commands read a pinned table
+# with pyarrow (parquet; motherduck, bigquery and gcp include it).
+mysql = ["pymysql"]
+tidb = ["pymysql"]
+motherduck = ["duckdb", "pyarrow"]
+bigquery = ["google-auth", "google-cloud-bigquery", "pyarrow"]
+firestore = ["google-auth", "google-cloud-firestore"]
+gcp = ["google-auth", "google-cloud-bigquery", "google-cloud-firestore", "pyarrow"]
+parquet = ["pyarrow"]
 
 [tool.poetry.scripts]
 data-platform-pipelines = "data_platform_pipelines.cli.main:main"

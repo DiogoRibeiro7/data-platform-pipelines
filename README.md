@@ -21,7 +21,7 @@ with its serving and deployment, ONS pay curation, refresh, monitoring, publicat
 releases and alerting, promotion to production databases, the economic dashboard bundle, the
 research refresh and archive adapters, and the documents (P6-1 to P6-9 and P6-D; see
 [CHANGELOG.md](CHANGELOG.md)). The composed command line (P6-10), the last group listed under
-[Modules](#modules), arrives with its pull request.
+[Modules](#modules), is on `main` and not yet in a released version.
 
 ## Import direction
 
@@ -47,7 +47,8 @@ project, bucket or host names.
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
 here. Bold rows group them by the pull request that moves them; a group with no rows below it
-has not arrived yet. Version 0.2.0 holds every group but P6-10.
+has not arrived yet. Version 0.2.0 holds every group but P6-10, which is on `main` and not yet
+released.
 
 | Module | Contents |
 |---|---|
@@ -138,7 +139,8 @@ has not arrived yet. Version 0.2.0 holds every group but P6-10.
 | `data_platform_pipelines.archive.adapters_cli` | the `models`, `archive-gdp` and `archive-ons` operations, registered into the lakehouse's research-data command |
 | `data_platform_pipelines.archive.cli` | `research-data`: the lakehouse's research-data command with those three operations; the lab's `resolve`, for article contracts, is not here |
 | `configs/research-ingest/*.recipe.json` | reviewed generic Silver recipes, which registry ingestion jobs name by their path in this repository |
-| **P6-10 Composed CLI** | the provider commands |
+| **P6-10 Composed CLI** | the provider commands, and the lakehouse's, under the lab's names |
+| `data_platform_pipelines.cli.composed` | `config`, `gcp`, `bigquery`, `firestore`, `mongodb`, `motherduck` and `tidb` (data-platform-connectors' commands) and `generic-curate`, `raw-data`, `raw-inventory` and `partitioned-data` (data-platform-lakehouse's): each imports its command when it runs and passes every argument on; a provider command first installs the lakehouse's pinned-source resolver and verified Parquet export into connectors, keeping any that the caller installed first ([Composed commands](#composed-commands)) |
 
 ## Extras
 
@@ -150,6 +152,12 @@ has not arrived yet. Version 0.2.0 holds every group but P6-10.
 | `postgresql` | `psycopg[binary]` 3.x |
 | `mongodb` | `pymongo` 4.x |
 | `s3` | `boto3` 1.x |
+| `mysql`, `tidb` | `pymysql` 1.x |
+| `motherduck` | `duckdb` and `pyarrow` |
+| `bigquery` | `google-auth`, `google-cloud-bigquery` and `pyarrow` |
+| `firestore` | `google-auth` and `google-cloud-firestore` |
+| `gcp` | `google-auth`, `google-cloud-bigquery`, `google-cloud-firestore` and `pyarrow` |
+| `parquet` | `pyarrow` >=17.0.0 |
 
 Every version constraint is the lab's: `analytics`, `serving` and `mongodb` are the lab's own
 extras, and `postgresql` and `s3` hold the lab's required psycopg and boto3 under connectors'
@@ -157,9 +165,17 @@ extra names. Because connectors' `s3` and `postgresql` extras are requirements o
 as they are of the lab, boto3 and psycopg are always installed and these two extras add nothing
 yet; they declare the driver for the modules here that import it themselves, since the boundary
 test accepts a driver only if an extra of this package installs it. DuckDB 2.0.0 is excluded
-because MotherDuck rejects it. `poetry.lock` pins DuckDB 2.0.1 and, in the development group,
-pyarrow 26.0.1, the versions the lab locks: manifests that record an engine version must not
-change when a pipeline moves here. No module imports pyarrow.
+because MotherDuck rejects it. `poetry.lock` pins DuckDB 2.0.1 and pyarrow 26.0.1 (in the
+development group, and from P6-10 in the extras that install it), the versions the lab locks:
+manifests that record an engine version must not change when a pipeline moves here. No module
+imports pyarrow.
+
+The extras from `mysql` to `parquet` (P6-10) are those of connectors' provider commands:
+each installs what connectors' extra of the same name installs, with connectors' constraints
+(`tests/test_package.py`), and `tidb` is `mysql` under the name that connectors' TiDB command
+gives when PyMySQL is missing. Poetry cannot add extras to a required dependency, so each extra
+names the drivers itself. No module here imports them; the provider commands import them when
+they connect, and when a driver is missing they say which extra installs it.
 
 Every module imports without extras: no driver is loaded at import time (`tests/test_package.py`,
 and CI from the wheel). The modules that need an extra to run, by pull request:
@@ -201,6 +217,13 @@ and CI from the wheel). The modules that need an extra to run, by pull request:
 | `research_refresh.refresh` (`refresh`), `research_refresh.cli` (`apply`), `archive.adapters`, and `research-data` (`archive-gdp`, `archive-ons`) | `analytics` or `serving` (DuckDB) |
 | `research_refresh.cli` (`--archive-backend r2`, `--raw-backend r2`), `research-data` (`--backend r2`) | `s3`, through connectors' storage roles |
 | **P6-10 Composed CLI** | |
+| `tidb` (the operations that connect) | `tidb` or `mysql` (PyMySQL) |
+| `mongodb` (the operations that connect) | `mongodb` (PyMongo) |
+| `motherduck` (the operations that connect, and `query`) | `motherduck` (DuckDB and pyarrow) |
+| `gcp`, `bigquery` and `firestore` (the operations that connect) | `gcp`, or `bigquery` or `firestore` (google-auth and the service's client library) |
+| the provider commands' operations on a pinned table (`publish`, `verify`, `tiflash`, `reconcile`, `compare`, `query`), which read it with pyarrow | `parquet`, or `motherduck`, `bigquery` or `gcp`, which include it |
+| `generic-curate` (curating, not `--plan`), `partitioned-data` (`archive`) | `analytics` or `serving` (DuckDB) |
+| `generic-curate`, `raw-data`, `raw-inventory` and `partitioned-data` (`--backend r2`) | `s3`, through connectors' storage roles |
 
 ## Command line
 
@@ -209,15 +232,58 @@ data-platform-pipelines <command> [arguments ...]
 ```
 
 The commands keep the names they have in the lab's `data-platform-lab` command line, and each
-arrives with the pull request that moves its module (the comments in
-[`cli/main.py`](src/data_platform_pipelines/cli/main.py) list them). The dispatcher imports a
-command's module only when that command runs, so `--help` never loads a driver. An unknown
-command exits with status 2 and lists the commands there are (25 in version 0.2.0, shortened
-here):
+arrives with the pull request that moves its module, or for the composed commands below, that
+composes it (the comments in [`cli/main.py`](src/data_platform_pipelines/cli/main.py) list
+them). The dispatcher imports a command's module only when that command runs, so `--help` never
+loads a driver. An unknown command exits with status 2 and lists the commands there are (36 on
+`main`, 25 in version 0.2.0; shortened here):
 
 ```text
-data-platform-pipelines: error: unknown command 'no-such-command'. Commands: gdp-resilience-deploy, gdp-resilience-gold, ..., research-data, research-refresh.
+data-platform-pipelines: error: unknown command 'no-such-command'. Commands: bigquery, config, ..., research-refresh, tidb.
 ```
+
+### Composed commands
+
+Eleven commands (P6-10) move no module: the lab's command line already runs connectors' and
+the lakehouse's own commands, through modules that are `sys.modules` aliases of them, and here
+[`cli/composed.py`](src/data_platform_pipelines/cli/composed.py) runs the same commands under
+the same names, with every argument unchanged:
+
+| Command | Runs | The lab's module, an alias of it |
+|---|---|---|
+| `config` | `data_platform_connectors.cli.config` | `data_platform_lab.config.cli` |
+| `gcp`, `bigquery`, `firestore` | `data_platform_connectors.cli.google` | `data_platform_lab.gcp.cli` |
+| `mongodb` | `data_platform_connectors.cli.mongodb` | `data_platform_lab.mongodb.cli` |
+| `motherduck` | `data_platform_connectors.cli.motherduck` | `data_platform_lab.motherduck.cli` |
+| `tidb` | `data_platform_connectors.cli.tidb` | `data_platform_lab.tidb.cli` |
+| `generic-curate` | `data_platform_lakehouse.curation.cli` | `data_platform_lab.curation.generic_cli` |
+| `raw-data` | `data_platform_lakehouse.raw.cli` | `data_platform_lab.research.raw_cli` |
+| `raw-inventory` | `data_platform_lakehouse.raw.inventory_cli` | `data_platform_lab.research.inventory_cli` |
+| `partitioned-data` | `data_platform_lakehouse.archive.partitioned_cli` | `data_platform_lab.research.partitioned_cli` |
+
+The provider commands (`gcp`, `bigquery`, `firestore`, `mongodb`, `motherduck`, `tidb`) sit
+below the lakehouse yet read pinned tables through its pinned-source resolver, and `motherduck
+query --parquet-out` writes through its verified Parquet export. The lab's command line installs
+both when it is imported; here a provider command installs them when it runs, unless the caller
+installed its own first, which is then the one used. Importing the dispatcher, or running
+`config` or a lakehouse command, installs nothing.
+
+Nothing here registers a provider, sets a deployment's default or reads an environment file.
+The lab's package root registers its providers, sets the TiDB default database and its own
+research cache as the provider commands' default `--cache-root`, and registers the resolver of
+its source contracts. So, until a composition root registers the same, four outcomes differ from
+the lab's (`tests/test_lab_compatibility_cli.py`): the `--provider` choices of `config quota`
+are the registered providers, none here; `TIDB_DATABASE` is a required setting, as in
+connectors; the default `--cache-root` is connectors' own; and `raw-data --contract` finds no
+contract resolver, since the lab's source contracts stay in the lab. It then exits with status
+1, as the lab's command does when resolution fails, with one line saying that no raw contract
+resolver is registered and that a composition root must register one; the lakehouse's own
+command raises its `RegistryError` instead.
+
+Eight commands of the lab's command line stay in the lab, since neither connectors nor the
+lakehouse provides them: `benchmark`, `broker`, `iceberg` (the lakehouse has the Iceberg
+catalogue and store, not the command), `metadata`, `recovery`, `storage`, `stream` and
+`warehouse`.
 
 ## Moving code from data-platform-lab
 
@@ -326,8 +392,8 @@ on the small fictional source tree in [`tests/tools/fixtures`](tests/tools/fixtu
 lab mirror. CI runs the checks on Python 3.11 to 3.14 on Linux and on Windows at both ends of
 that range, builds the wheel and sdist, and imports every module from the wheel in a clean
 environment, once without extras and once with each of `analytics`, `serving`, `postgresql`,
-`mongodb` and `s3`. The live tests, which need local PostgreSQL, MongoDB or S3-compatible
-services, run in the manual [integration workflow](.github/workflows/integration.yml).
+`mongodb`, `s3`, `tidb` and `gcp`. The live tests, which need local PostgreSQL, MongoDB or
+S3-compatible services, run in the manual [integration workflow](.github/workflows/integration.yml).
 
 ## Licence
 
