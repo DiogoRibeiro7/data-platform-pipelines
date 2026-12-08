@@ -5,6 +5,15 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Changed
+
+- Pin `data-platform-lakehouse` v0.3.0 at `268caddba8e01b06124a5506d66053c356ec2871`,
+  enabling curation and archival of flat XLSX-derived Silver tables. Core and connectors stay at v0.2.0.
+- Synchronise the lockfile, package pin checks and installed-wheel smoke tests.
+  No other dependency or deployment setting changes.
+
 ## [0.3.0] - 2026-12-08
 
 The composed command line (P6-10): the commands of the lab's command line that
