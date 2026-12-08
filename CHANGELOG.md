@@ -5,50 +5,72 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
-Each extraction pull request records its changes under its own heading below, so that parallel
-pull requests never edit the same lines.
+## [0.3.0] - 2026-12-08
 
-### P6-10 Composed CLI
+The composed command line (P6-10): the commands of the lab's command line that
+`data-platform-connectors` and `data-platform-lakehouse` already provide, run under the lab's
+names with every argument unchanged, and with no deployment state: nothing here registers a
+provider, sets a deployment's default or reads an environment file. No lab module moves, since
+the lab runs the same commands through aliases of the same modules; the group was written
+against `data-platform-lab` at `25de60c` (see [PROVENANCE.md](PROVENANCE.md)). The requirements
+are those of 0.2.0, seven new extras declare the provider commands' drivers, and every module
+still imports without extras. This version completes the groups listed in the README (P6-1 to
+P6-10 and P6-D).
 
-- `cli.composed` (new): the commands of the lab's command line that data-platform-connectors
-  and data-platform-lakehouse already provide, under the lab's names and with every argument
-  unchanged; no lab module moves, since the lab runs them through aliases of the same modules.
-  `config`, `gcp`, `bigquery`, `firestore`, `mongodb`, `motherduck` and `tidb` are connectors'
-  commands, and `generic-curate`, `raw-data`, `raw-inventory` and `partitioned-data` the
-  lakehouse's. `research-data` and `research-refresh` arrived with P6-9.
-- A provider command installs the lakehouse's pinned-source resolver and verified Parquet export
-  into connectors when it runs, as the lab's command line does when it is imported; a resolver
-  or exporter that the caller installed first is kept. Importing the dispatcher, and running
-  `config` or a lakehouse command, installs nothing and imports no driver.
-- Nothing here registers a provider, sets a deployment's default or reads an environment file.
-  The lab's package root does register its providers, the TiDB default database, its research
-  cache as the default `--cache-root` and its source contracts' resolver, so `config quota
-  --provider` offers no provider here, `TIDB_DATABASE` is required, the default cache is
-  connectors' and `raw-data --contract` finds no resolver, until a composition root registers
-  its own.
-- `raw-data --contract` with no contract resolver registered exits with status 1, as the lab's
-  command does when resolution fails, and prints one line saying that a composition root must
-  register a resolver, instead of the lakehouse's uncaught `RegistryError`; every other error
-  propagates unchanged.
-- Stay in the lab, as neither connectors nor the lakehouse provides them: `benchmark`,
-  `broker`, `iceberg`, `metadata`, `recovery`, `storage`, `stream` and `warehouse`.
+### Added
+
+- Eleven commands under the lab's names, 36 in all: `config`, `gcp`, `bigquery`, `firestore`,
+  `mongodb`, `motherduck` and `tidb`, which are connectors' commands, and `generic-curate`,
+  `raw-data`, `raw-inventory` and `partitioned-data`, the lakehouse's. `research-data` and
+  `research-refresh` arrived in 0.2.0.
+- `cli.composed` (new): one function per command, which imports connectors' or the lakehouse's
+  command when it runs and passes every argument on, and `install_lakehouse_services`, which
+  each provider command calls first (below).
 - Extras `mysql`, `tidb`, `motherduck`, `bigquery`, `firestore`, `gcp` and `parquet`: the
   drivers of connectors' extras of the same names (`tidb` is `mysql`), with connectors'
-  constraints. The lock adds PyMySQL and the Google Cloud client libraries with their
-  dependencies, and makes pyarrow an optional main dependency as well as a development one;
-  DuckDB stays at 2.0.1 and pyarrow at 26.0.1.
+  constraints. No module here imports them.
 - Tests: `tests/test_composed_cli.py` (lazy imports, the wiring and a caller's own services,
   failures without the wiring as connectors' own, unknown commands, `raw-data --contract` with
   and without a contract resolver, no registration, and each composed command against its own
-  with no providers and with synthetic ones), and
-  `tests/test_lab_compatibility_cli.py`, which compares every command's and operation's help,
-  usage errors, exit statuses, refusals before any connection, and the provider commands'
-  publication plans and local queries of a pinned table, with `motherduck query --parquet-out`,
-  with values frozen from the lab's own code; the outcomes that the lab's registrations decide
-  differ as documented, and a synthetic registration of the same kind restores them.
+  with no providers and with synthetic ones), and `tests/test_lab_compatibility_cli.py`, which
+  compares every command's and operation's help, usage errors, exit statuses, refusals before
+  any connection, and the provider commands' publication plans and local queries of a pinned
+  table, with `motherduck query --parquet-out`, with values frozen from the lab's own code.
 - CI: the wheel check of every composed command's help, of the wiring, of `raw-data
   --contract` without a resolver and of connectors' missing-driver messages, and wheel installs
   with the `tidb` and `gcp` extras.
+
+### Changed
+
+- `poetry.lock`: adds PyMySQL and the Google Cloud client libraries with their dependencies, and
+  makes pyarrow an optional main dependency as well as a development one; DuckDB stays at 2.0.1
+  and pyarrow at 26.0.1.
+
+### Differs from data-platform-lab
+
+- **The lakehouse's services are installed when a provider command runs.** A provider command
+  installs the lakehouse's pinned-source resolver and verified Parquet export into connectors
+  when it runs, where the lab's command line installs them when it is imported; a resolver or
+  exporter that the caller installed first is kept. Importing the dispatcher, and running
+  `config` or a lakehouse command, installs nothing and imports no driver.
+- **No deployment state.** The lab's package root registers its providers, the TiDB default
+  database, its research cache as the default `--cache-root` and its source contracts'
+  resolver. None of it is here, so `config quota --provider` offers no provider,
+  `TIDB_DATABASE` is required, the default cache is connectors' and `raw-data --contract` finds
+  no resolver, until a composition root registers its own. `tests/test_lab_compatibility_cli.py`
+  documents these outcomes, and a synthetic registration of the same kind restores the lab's.
+- **`raw-data --contract` without a contract resolver** exits with status 1, as the lab's
+  command does when resolution fails, and prints one line saying that a composition root must
+  register a resolver, instead of the lakehouse's uncaught `RegistryError`; every other error
+  propagates unchanged.
+- **Eight commands stay in the lab**, as neither connectors nor the lakehouse provides them:
+  `benchmark`, `broker`, `iceberg`, `metadata`, `recovery`, `storage`, `stream` and
+  `warehouse`.
+
+### Kept from data-platform-lab
+
+- The command names, every argument, and the outcomes that the lab's registrations do not
+  decide, frozen from the lab's own code in `tests/test_lab_compatibility_cli.py`.
 
 ## [0.2.0] - 2026-12-08
 
