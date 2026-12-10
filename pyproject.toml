@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "data-platform-pipelines"
-version = "0.4.2"
+version = "0.5.0"
 description = "Pipelines of the data platform: registry handoffs, GDP resilience, ONS pay curation, publication, monitoring and promotion."
 authors = []
 readme = "README.md"
@@ -17,11 +17,11 @@ python = ">=3.11,<3.15"
 data-platform-core = { git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.1", extras = ["manifest"] }
 data-platform-connectors = { git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.2.1", extras = ["s3", "postgresql"] }
 # The research refresh and the archive adapters (P6-9) build on the lakehouse's raw mirror,
-# Silver curation and research archive. Lakehouse v0.3.1 requires the core and connectors tags
+# Silver curation and research archive. Lakehouse v0.4.0 requires the core and connectors tags
 # above, and must: two tags of one package cannot be installed together (tests/test_package.py
 # checks that the pins agree). No extra: the modules here that run DuckDB get it from this
 # package's analytics or serving extra.
-data-platform-lakehouse = { git = "https://github.com/DiogoRibeiro7/data-platform-lakehouse.git", tag = "v0.3.1" }
+data-platform-lakehouse = { git = "https://github.com/DiogoRibeiro7/data-platform-lakehouse.git", tag = "v0.4.0" }
 DataExcept = "1.2.0"
 # Drivers the pipeline modules import themselves, each only in the modules of its extra
 # (tests/test_dependency_boundary.py). The lock holds DuckDB 2.0.1, as the lab's does.

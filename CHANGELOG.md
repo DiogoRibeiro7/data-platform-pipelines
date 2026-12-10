@@ -5,6 +5,16 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
+### Changed
+
+- Pin `data-platform-lakehouse` v0.4.0 at `e2b1b3cdceb9ce7f1ee166262569ff41329cbe2f`, enabling
+  curation and archival of tables from its Weekly Oil Bulletin (`ec-oil-bulletin-prices`,
+  `ec-oil-bulletin-rates`) and AMECO (`ameco-zip`) adapters. Core and connectors stay at v0.2.1.
+- Synchronise the lockfile, package pin checks and installed-wheel smoke tests. No other
+  dependency or deployment setting changes.
+
 ## [0.4.2] - 2026-12-10
 
 ### Changed
