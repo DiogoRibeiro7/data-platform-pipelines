@@ -396,4 +396,10 @@ S3-compatible services, run in the manual [integration workflow](.github/workflo
 
 ## Licence
 
-MIT, carried over with its copyright notice from `data-platform-lab`; see [LICENSE](LICENSE).
+[PolyForm Noncommercial License 1.0.0](LICENSE), since 2026-12-10. Any noncommercial use is
+permitted, including personal research and use by educational, public research and government
+institutions. Commercial use needs a separate licence from the copyright holder
+([DiogoRibeiro7](https://github.com/DiogoRibeiro7)).
+
+Releases up to and including `v0.4.1` were published under the MIT License, carried over from
+`data-platform-lab`, and remain available under it.

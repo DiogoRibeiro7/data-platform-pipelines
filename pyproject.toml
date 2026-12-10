@@ -4,7 +4,7 @@ version = "0.4.1"
 description = "Pipelines of the data platform: registry handoffs, GDP resilience, ONS pay curation, publication, monitoring and promotion."
 authors = []
 readme = "README.md"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 packages = [{ include = "data_platform_pipelines", from = "src" }]
 
 [tool.poetry.dependencies]

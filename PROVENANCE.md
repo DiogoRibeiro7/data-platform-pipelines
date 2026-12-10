@@ -7,7 +7,9 @@ there unmodified.
 
 - Source repository: <https://github.com/DiogoRibeiro7/data-platform-lab>
 - Source commit: [`3c77d3129c0fd0676b63c0ffa518bc9b7d261211`](https://github.com/DiogoRibeiro7/data-platform-lab/tree/3c77d3129c0fd0676b63c0ffa518bc9b7d261211)
-- Licence: MIT, with the source repository's copyright notice ([LICENSE](LICENSE))
+- Licence: MIT at extraction, with the source repository's copyright notice; the PolyForm
+  Noncommercial License 1.0.0 since 2026-12-10 ([LICENSE](LICENSE)). Releases up to and
+  including `v0.4.1` remain available under the MIT License.
 - Depends on: `data-platform-core` `v0.2.0`, `data-platform-connectors` `v0.2.0` and, from
   P6-9, `data-platform-lakehouse` `v0.2.0`; core and connectors are the tags
   that the lab itself requires (connectors from the lab's pull request #189; the source commit
