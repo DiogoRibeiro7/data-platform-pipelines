@@ -91,11 +91,11 @@ def test_the_distribution_requires_core_connectors_and_dataexcept_by_tag() -> No
     """The lab's own requirements: core with manifest, connectors with s3 and postgresql."""
     assert _requirement("data-platform-core") == [
         "data-platform-core[manifest] @ "
-        "git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.0"
+        "git+https://github.com/DiogoRibeiro7/data-platform-core.git@v0.2.1"
     ]
     assert _requirement("data-platform-connectors") == [
         "data-platform-connectors[postgresql,s3] @ "
-        "git+https://github.com/DiogoRibeiro7/data-platform-connectors.git@v0.2.0"
+        "git+https://github.com/DiogoRibeiro7/data-platform-connectors.git@v0.2.1"
     ]
     assert _requirement("dataexcept") == ["DataExcept (==1.2.0)"]
 
@@ -105,7 +105,7 @@ def test_the_distribution_requires_the_lakehouse_by_tag_with_the_same_core_and_c
     so the core and connectors tags the lakehouse requires are the ones required here."""
     assert _requirement("data-platform-lakehouse") == [
         "data-platform-lakehouse @ "
-        "git+https://github.com/DiogoRibeiro7/data-platform-lakehouse.git@v0.3.0"
+        "git+https://github.com/DiogoRibeiro7/data-platform-lakehouse.git@v0.3.1"
     ]
     lakehouse = importlib.metadata.requires("data-platform-lakehouse") or []
     for name in ("data-platform-core", "data-platform-connectors"):

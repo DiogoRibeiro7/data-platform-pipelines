@@ -612,7 +612,7 @@ jobs:
 
           from data_platform_pipelines.archive import adapters, definitions
 
-          assert importlib.metadata.version("data-platform-lakehouse") == "0.3.0"
+          assert importlib.metadata.version("data-platform-lakehouse") == "0.3.1"
           assert definitions.DEFINITIONS is models_v1.DEFINITIONS, definitions.DEFINITIONS
           assert definitions.unit is models_v1.unit and len(models_v1.DEFINITIONS) == 13
           environment = {

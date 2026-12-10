@@ -570,7 +570,7 @@ ssh = ["bcrypt (>=3.1.5)"]
 
 [[package]]
 name = "data-platform-connectors"
-version = "0.2.0"
+version = "0.2.1"
 description = "Database and storage adapters for the data platform; every driver is an optional extra."
 optional = false
 python-versions = ">=3.11,<3.15"
@@ -580,7 +580,7 @@ develop = false
 
 [package.dependencies]
 boto3 = {version = ">=1.40,<2.0", optional = true}
-data-platform-core = {git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0"}
+data-platform-core = {git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.1"}
 DataExcept = "1.2.0"
 psycopg = {version = ">=3.2,<4.0", extras = ["binary"], optional = true}
 
@@ -602,12 +602,12 @@ s3 = ["boto3 (>=1.40,<2.0)"]
 [package.source]
 type = "git"
 url = "https://github.com/DiogoRibeiro7/data-platform-connectors.git"
-reference = "v0.2.0"
-resolved_reference = "7f643583bc46a3ddeacce846074cba651289b9aa"
+reference = "v0.2.1"
+resolved_reference = "ceb498c094f7d2774f17a18a996bdffe5f55c9ce"
 
 [[package]]
 name = "data-platform-core"
-version = "0.2.0"
+version = "0.2.1"
 description = "Shared contracts for the data platform: configuration, validation, run metadata and storage protocols."
 optional = false
 python-versions = ">=3.11,<3.15"
@@ -624,12 +624,12 @@ manifest = ["DataExcept (==1.2.0)"]
 [package.source]
 type = "git"
 url = "https://github.com/DiogoRibeiro7/data-platform-core.git"
-reference = "v0.2.0"
-resolved_reference = "c10ae7174bfaf6cacd7b73abdcecbe30e2725576"
+reference = "v0.2.1"
+resolved_reference = "11ea047d36dc5c1bc38b3950cd68f2c1568b94e3"
 
 [[package]]
 name = "data-platform-lakehouse"
-version = "0.3.0"
+version = "0.3.1"
 description = "Raw mirrors, Silver curation, the content-addressed Parquet archive and Iceberg tables for the data platform."
 optional = false
 python-versions = ">=3.11,<3.15"
@@ -638,8 +638,8 @@ files = []
 develop = false
 
 [package.dependencies]
-data-platform-connectors = {git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.2.0", extras = ["s3"]}
-data-platform-core = {git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.0"}
+data-platform-connectors = {git = "https://github.com/DiogoRibeiro7/data-platform-connectors.git", tag = "v0.2.1", extras = ["s3"]}
+data-platform-core = {git = "https://github.com/DiogoRibeiro7/data-platform-core.git", tag = "v0.2.1"}
 DataExcept = "1.2.0"
 
 [package.extras]
@@ -650,8 +650,8 @@ pyarrow = ["pyarrow (>=17.0.0)"]
 [package.source]
 type = "git"
 url = "https://github.com/DiogoRibeiro7/data-platform-lakehouse.git"
-reference = "v0.3.0"
-resolved_reference = "268caddba8e01b06124a5506d66053c356ec2871"
+reference = "v0.3.1"
+resolved_reference = "e439c525d1b8a321114a0c059e672a52075465ed"
 
 [[package]]
 name = "dataexcept"
@@ -761,7 +761,7 @@ files = [
 google-auth = ">=2.14.1,<3.0.0"
 googleapis-common-protos = ">=1.69.2,<2.0.0"
 grpcio = [
-    {version = ">=1.59.0,<2.0.0", optional = true, markers = "python_version < \"3.14\" and extra == \"grpc\""},
+    {version = ">=1.59.0,<2.0.0", optional = true, markers = "extra == \"grpc\""},
     {version = ">=1.75.1,<2.0.0", optional = true, markers = "python_version >= \"3.14\" and extra == \"grpc\""},
 ]
 grpcio-status = [
@@ -883,7 +883,7 @@ google-api-core = {version = ">=2.28.0,<3.0.0", extras = ["grpc"]}
 google-auth = ">=2.14.1,!=2.24.0,!=2.25.0,<3.0.0"
 google-cloud-core = ">=2.0.0,<3.0.0"
 grpcio = [
-    {version = ">=1.59.0,<2.0.0"},
+    {version = ">=1.59.0,<2.0.0", markers = "python_version < \"3.14\""},
     {version = ">=1.75.1,<2.0.0", markers = "python_version >= \"3.14\""},
 ]
 proto-plus = ">=1.26.1,<2.0.0"
@@ -2231,4 +2231,4 @@ tidb = ["pymysql"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<3.15"
-content-hash = "802122d11f8ba35289d13ac1dc86db985a7999089a285717265ceffe7a9a435b"
+content-hash = "d469f125da4c785530d8e99137253191f1900ddd1d3f17c9b95614364baa79f3"

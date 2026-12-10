@@ -10,8 +10,9 @@ there unmodified.
 - Licence: MIT at extraction, with the source repository's copyright notice; the PolyForm
   Noncommercial License 1.0.0 since 2026-12-10 ([LICENSE](LICENSE)). Releases up to and
   including `v0.4.1` remain available under the MIT License.
-- Depends on: `data-platform-core` `v0.2.0`, `data-platform-connectors` `v0.2.0` and, from
-  P6-9, `data-platform-lakehouse` `v0.2.0`; core and connectors are the tags
+- Depends on: `data-platform-core` `v0.2.1`, `data-platform-connectors` `v0.2.1` (the code of
+  `v0.2.0`) and, from P6-9, `data-platform-lakehouse` (`v0.2.0`, then `v0.3.0` from pipelines
+  0.4.0 and `v0.3.1` from 0.4.2); core and connectors are the tags
   that the lab itself requires (connectors from the lab's pull request #189; the source commit
   requires `v0.1.0`, whose modules are unchanged in `v0.2.0`), so an import of a lab module that
   is an alias of a core or connectors module names the same code here.
@@ -537,3 +538,16 @@ since the source commit, and nothing since `b06d14e` up to the lab's main at
 |---|---|---|
 | `scripts/registry_ingest_inputs.py` | `scripts/registry_ingest_inputs.py` | copied byte-for-byte: the file equals the lab's at `b06d14e` and at `d3ca18a` |
 | `tests/test_registry_ingest_inputs.py` | `python/tests/test_registry_ingest_inputs.py` | the two tests `b06d14e` added, and their `_catalog` helper, copied unchanged; the P6-1 adaptation (`parents[1]`) stays |
+
+## 0.4.2 The licence
+
+Nothing was extracted. The code is that of `v0.4.1`: only the licence changed, to the PolyForm
+Noncommercial License 1.0.0 (pull request #19), with the version and the pins, which move to
+core `v0.2.1` (`11ea047d36dc5c1bc38b3950cd68f2c1568b94e3`), connectors `v0.2.1` (`ceb498c094f7d2774f17a18a996bdffe5f55c9ce`) and
+lakehouse `v0.3.1` (`e439c525d1b8a321114a0c059e672a52075465ed`), their earlier code under the same licence.
+
+| File here | Treatment |
+|---|---|
+| `pyproject.toml`, `poetry.lock` | version 0.4.2; core and connectors `v0.2.1`, lakehouse `v0.3.1` |
+| `tests/test_package.py`, `.github/workflows/ci.yml` | the pins and the lakehouse version they expect |
+| `README.md`, `CHANGELOG.md`, `PROVENANCE.md` | the status, the dependency note, the install examples, the 0.4.2 entry and this section |
