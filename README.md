@@ -16,7 +16,7 @@ one pull request per group of modules, each copied by [`tools/extract.py`](tools
 and what changed. Its design and the migration it belongs to are described in the
 [data-platform-lab architecture records](https://github.com/DiogoRibeiro7/data-platform-lab/tree/main/docs/architecture).
 
-Status: version 0.4.1 holds registry ingestion and the foundations, the GDP resilience data path
+Status: version 0.4.2 holds registry ingestion and the foundations, the GDP resilience data path
 with its serving and deployment, ONS pay curation, refresh, monitoring, publication, serving,
 releases and alerting, promotion to production databases, the economic dashboard bundle, the
 research refresh and archive adapters, the composed command line and the documents (P6-1 to
@@ -47,7 +47,7 @@ project, bucket or host names.
 
 Modules move one for one, so that each lab module can become a `sys.modules` alias of its copy
 here. Bold rows group them by the pull request that moved them, or for P6-10, which moves no
-module, that composed its commands. Version 0.4.1 holds every group.
+module, that composed its commands. Version 0.4.2 holds every group.
 
 | Module | Contents |
 |---|---|
@@ -354,7 +354,7 @@ Releases are annotated Git tags `vX.Y.Z` on `main`; there is no PyPI release
 ([ADR 0002](https://github.com/DiogoRibeiro7/data-platform-lab/blob/main/docs/architecture/adr/0002-package-distribution.md)).
 Depend on a tag, and your lockfile records the resolved commit. The package depends on
 `data-platform-core`, `data-platform-connectors` and `data-platform-lakehouse` by Git tag as well
-(core and connectors `v0.2.0`, lakehouse `v0.3.0`), so installing it needs Git and GitHub access. A
+(core and connectors `v0.2.1`, lakehouse `v0.3.1`), so installing it needs Git and GitHub access. A
 project that also depends on core, connectors or the lakehouse must pin the same tags, since two
 tags of one package cannot be installed together.
 
@@ -362,16 +362,16 @@ Poetry:
 
 ```toml
 [tool.poetry.dependencies]
-data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.1" }
+data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.2" }
 # or, with drivers as extras (any of analytics, serving, postgresql, mongodb, s3, mysql, tidb, motherduck, bigquery, firestore, gcp, parquet):
-# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.1", extras = ["serving"] }
+# data-platform-pipelines = { git = "https://github.com/DiogoRibeiro7/data-platform-pipelines.git", tag = "v0.4.2", extras = ["serving"] }
 ```
 
 pip:
 
 ```sh
-pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.1"
-pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.1"
+pip install "data-platform-pipelines @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.2"
+pip install "data-platform-pipelines[serving,mongodb] @ git+https://github.com/DiogoRibeiro7/data-platform-pipelines.git@v0.4.2"
 ```
 
 Python 3.11 to 3.14.

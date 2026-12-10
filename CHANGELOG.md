@@ -5,6 +5,16 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-10
+
+### Changed
+
+- Licence: the PolyForm Noncommercial License 1.0.0 replaces the MIT License (see
+  [LICENSE](LICENSE)). The code is that of 0.4.1, which remains available under the MIT License.
+- Pin `data-platform-core` v0.2.1 (`11ea047d36dc5c1bc38b3950cd68f2c1568b94e3`),
+  `data-platform-connectors` v0.2.1 (`ceb498c094f7d2774f17a18a996bdffe5f55c9ce`) and `data-platform-lakehouse` v0.3.1
+  (`e439c525d1b8a321114a0c059e672a52075465ed`): their earlier code under the same licence.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed
