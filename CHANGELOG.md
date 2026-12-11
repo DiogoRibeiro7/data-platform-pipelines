@@ -5,6 +5,16 @@ All notable changes to this package are recorded here. Versions follow semantic 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+### Changed
+
+- Pin `data-platform-lakehouse` v0.5.0 at `cb2440187e3562dea4f16d768259884d35e8377c`, enabling
+  the generic Silver recipe's `omit_rows_without` in research refresh jobs: rows with no value in
+  the listed columns are left out before the quality gates. Core and connectors stay at v0.2.1.
+- Synchronise the lockfile, package pin checks and installed-wheel smoke tests. No other
+  dependency or deployment setting changes.
+
 ## [0.5.0] - 2026-12-10
 
 ### Changed
