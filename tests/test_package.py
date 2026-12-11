@@ -105,7 +105,7 @@ def test_the_distribution_requires_the_lakehouse_by_tag_with_the_same_core_and_c
     so the core and connectors tags the lakehouse requires are the ones required here."""
     assert _requirement("data-platform-lakehouse") == [
         "data-platform-lakehouse @ "
-        "git+https://github.com/DiogoRibeiro7/data-platform-lakehouse.git@v0.4.0"
+        "git+https://github.com/DiogoRibeiro7/data-platform-lakehouse.git@v0.5.0"
     ]
     lakehouse = importlib.metadata.requires("data-platform-lakehouse") or []
     for name in ("data-platform-core", "data-platform-connectors"):
