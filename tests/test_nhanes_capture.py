@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from data_platform_connectors.object_storage.local import LocalBlobStore
+
 from data_platform_pipelines.registry.nhanes_capture import (
     PREFIX,
     CaptureError,
