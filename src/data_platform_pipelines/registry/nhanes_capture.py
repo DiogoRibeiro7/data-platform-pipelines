@@ -132,17 +132,11 @@ def _validate_xpt(source: Source, payload: bytes) -> None:
             raise ValueError("library header")
         if payload[80:104].rstrip() != b"SAS     SAS     SASLIB":
             raise ValueError("library signature")
-        if not payload[240:320].startswith(
-            b"HEADER RECORD*******MEMBER  HEADER RECORD!!!!!!!"
-        ):
+        if not payload[240:320].startswith(b"HEADER RECORD*******MEMBER  HEADER RECORD!!!!!!!"):
             raise ValueError("member header")
-        if not payload[320:400].startswith(
-            b"HEADER RECORD*******DSCRPTR HEADER RECORD!!!!!!!"
-        ):
+        if not payload[320:400].startswith(b"HEADER RECORD*******DSCRPTR HEADER RECORD!!!!!!!"):
             raise ValueError("descriptor header")
-        if not payload[560:640].startswith(
-            b"HEADER RECORD*******NAMESTR HEADER RECORD!!!!!!!"
-        ):
+        if not payload[560:640].startswith(b"HEADER RECORD*******NAMESTR HEADER RECORD!!!!!!!"):
             raise ValueError("names header")
         width = int(payload[315:318])
         count = int(payload[614:618])
