@@ -20,6 +20,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from data_platform_connectors.object_storage.local import LocalBlobStore
 from data_platform_core.storage.store import BlobStore
+
 from data_platform_pipelines.orchestration.run_guard import guard_local_roots
 
 DATASET = "nhanes-celiac-diet-2009-2014"
