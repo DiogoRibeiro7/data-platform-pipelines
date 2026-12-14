@@ -9,10 +9,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from http.client import HTTPException
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -29,8 +31,14 @@ _SHA256 = re.compile(r"[0-9a-f]{64}")
 _BASE = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public"
 _COLUMNS = {
     "DEMO": (
-        "SEQN", "RIDAGEYR", "RIDSTATR", "RIAGENDR", "RIDRETH1",
-        "WTMEC2YR", "SDMVSTRA", "SDMVPSU",
+        "SEQN",
+        "RIDAGEYR",
+        "RIDSTATR",
+        "RIAGENDR",
+        "RIDRETH1",
+        "WTMEC2YR",
+        "SDMVSTRA",
+        "SDMVPSU",
     ),
     "MCQ": ("SEQN", "MCQ082", "MCQ086"),
     "TGEMA": ("SEQN", "LBXTTG", "LBXEMA"),
@@ -105,7 +113,7 @@ def download(source: Source) -> bytes:
             payload: bytes = response.read(MAX_FILE_BYTES + 1)
             if declared is not None and len(payload) != int(declared):
                 raise CaptureError(f"{source.filename}: incomplete response")
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, HTTPException) as exc:
         raise CaptureError(f"{source.filename}: download failed") from exc
     return payload
 
@@ -143,13 +151,13 @@ def _validate_xpt(source: Source, payload: bytes) -> None:
         start = 640
         end = start + count * width
         observation_header = (end + 79) // 80 * 80
-        if not payload[observation_header:observation_header + 80].startswith(
+        if not payload[observation_header : observation_header + 80].startswith(
             b"HEADER RECORD*******OBS     HEADER RECORD!!!!!!!"
         ):
             raise ValueError("observation header")
         fields: dict[str, int] = {}
         for offset in range(start, end, width):
-            descriptor = payload[offset:offset + width]
+            descriptor = payload[offset : offset + width]
             name = descriptor[8:16].decode("ascii").strip().upper()
             kind = int.from_bytes(descriptor[0:2], "big")
             if not name or name in fields or kind not in (1, 2):
@@ -157,9 +165,9 @@ def _validate_xpt(source: Source, payload: bytes) -> None:
             fields[name] = kind
         if any(fields.get(column) != 1 for column in source.columns):
             raise ValueError("required numeric fields")
-        if not payload[observation_header + 80:].strip(b" "):
+        if not payload[observation_header + 80 :].strip(b" "):
             raise ValueError("empty observations")
-    except (ValueError, UnicodeError) as exc:
+    except ValueError as exc:
         raise CaptureError(f"{source.filename}: invalid XPORT envelope or schema") from exc
 
 
@@ -218,13 +226,15 @@ def capture(
         digest = _digest(payload)
         key = _key(source, digest)
         objects.append((key, payload))
-        rows.append({
-            "filename": source.filename,
-            "url": source.url,
-            "bytes": len(payload),
-            "sha256": digest,
-            "storage_key": key,
-        })
+        rows.append(
+            {
+                "filename": source.filename,
+                "url": source.url,
+                "bytes": len(payload),
+                "sha256": digest,
+                "storage_key": key,
+            }
+        )
     for key, payload in objects:
         _put_verified(store, key, payload)
     receipt = {
@@ -294,8 +304,6 @@ def _private_root(root: Path) -> Path:
         raise CaptureError("Private storage must be outside Git checkouts")
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     # On Windows the operator must enforce private ACLs on the directory.
-    import os
-
     if os.name == "posix" and path.stat().st_mode & 0o077:
         raise CaptureError("Private storage must deny group and other access (chmod 700)")
     return path
